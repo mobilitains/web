@@ -45,6 +45,20 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ./docker/docker-manage.sh -h       # all Docker actions
 ```
 
+Before running a build, test or the exporter, check which environment
+you are in and say the check and its conclusion out loud.  In Docker
+the working directory is `/devsrc` and `VENV=/opt/venv` is set (the
+tools are on `PATH`; the host's `.venv/` is unusable there); on the
+host it is a deep path like `/home/.../mobilitains/web` and `VENV` is
+unset.
+
+Jeff's interactive Bash function `dm` runs `docker/docker-manage.sh`
+from the `docker/` directory, forwarding all arguments, so a request
+such as `dm test` means `(cd docker && ./docker-manage.sh test)`.  Use
+that explicit form when `dm` is not available in your shell.  (`dm`
+prints `No docker-manage.sh present.` when the script is missing or
+not executable.)
+
 ## Testing
 
 Run `tools/check.sh` before handing off any work and before every

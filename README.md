@@ -20,6 +20,10 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 tools/check.sh            # lint, tests and a strict build; run before committing
 ```
 
+The same can be done in Docker without a host venv
+(`./docker/docker-manage.sh serve`, `./docker/docker-manage.sh test`);
+see `docker/README.md`.
+
 ## Layout
 
 | Path | What |

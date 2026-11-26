@@ -1,0 +1,15 @@
+{{ define "main" }}
+{{- partial "hero.html" . }}
+<div id="app_content" class="d-flex flex-column col-sm-12 col-md-10 col-lg-9 mx-auto mt-5">
+  <p class="text-muted">Le {{ .Date | time.Format "2 January 2006" }},
+    {{- if lt .Date .Lastmod }}
+    <br>
+    <span>Mis à jour le {{ .Lastmod | time.Format "2 January 2006" }}</span>
+    {{- end }}
+  </p>
+  {{ .Content }}
+</div>
+<div class="my-3">
+  {{- partial "share-buttons.html" . }}
+</div>
+{{ end }}

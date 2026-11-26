@@ -1,0 +1,96 @@
+baseURL = "https://www.mobilitains.fr/"
+locale = "fr-FR"
+defaultContentLanguage = "fr"
+title = "Mobilitains - Pour une mobilité multimodale"
+enableRobotsTXT = true
+# The old site had no taxonomies or feeds.
+disableKinds = ["taxonomy", "term", "rss"]
+
+# URLs follow the content tree (see docs/hugo-migration-plan.md, "URLs"):
+#   content/<slug>/              -> /<slug>/            nav and footer pages
+#   content/articles/<slug>/     -> /articles/<slug>/
+#   content/communiques/<slug>/  -> /communiques/<slug>/
+#   content/lettres/<slug>/      -> /lettres/<slug>/
+
+# Publish bundle images only when a template uses them, so the
+# full-size originals are not deployed next to their resized copies.
+[[cascade]]
+[cascade.build]
+publishResources = false
+
+[languages.fr]
+label = "Français"
+
+[markup.goldmark.renderer]
+# Content never contained raw HTML (Django escaped it); keep it that way.
+unsafe = false
+
+[markup.goldmark.extensions]
+# Django rendered with markdown2 and no extras: no smart quotes, no
+# autolinking.  Keep the same output.
+linkify = false
+typographer = false
+
+[params]
+description = "Nous agissons pour une mobilité plus fluide, plus sécurisée et plus vertueuse des villes et des périphéries."
+author = "Les Mobilitains"
+
+[params.social]
+title = "Mobilitains - Pour une mobilité multimodale"
+description = "Nous agissons pour une mobilité plus fluide, plus sécurisée et plus vertueuse"
+# Assets path.  The old og default (velopolitain/v1.png) no longer exists.
+image = "images/mobilite-pour-tous.jpg"
+imageAlt = "mobilité"
+twitterSite = "@Mobilitains"
+twitterCard = "summary_large_image"
+
+[params.home]
+# Launcher whose article is the home page lead (old item_teaser_index).
+lead = "ligne-johanna-rolland-pour-plus-de-mobilite"
+
+[params.mpanels]
+# Launchers shown in the "Les projets Mobilitains" panel, in order.
+projects = [
+  "victoire-pont-saint-mihiel",
+  "la-grande-mobilite",
+  "velopolitain",
+  "ligne-johanna-rolland-pour-plus-de-mobilite",
+]
+newsletterList = "general-quarterly"
+newsletterTitle = "Inscrivez-vous pour rester informé.e"
+
+[[params.socialLinks]]
+name = "LinkedIn"
+icon = "fab fa-linkedin"
+url = "https://www.linkedin.com/company/transport-nantes/?originalSubdomain=fr"
+[[params.socialLinks]]
+name = "Instagram"
+icon = "fab fa-instagram"
+url = "https://www.instagram.com/mobilitains/"
+[[params.socialLinks]]
+name = "Twitter"
+icon = "fab fa-twitter"
+url = "https://twitter.com/mobilitains"
+[[params.socialLinks]]
+name = "Facebook"
+icon = "fab fa-facebook"
+url = "https://www.facebook.com/Mobilitains"
+
+[menus]
+main = [
+  { name = "La Petite Mobilité", pageRef = "/la-petite-mobilite", weight = 10 },
+  { name = "Vélopolitain", pageRef = "/velopolitain", weight = 20 },
+  { name = "La Grande Mobilité", pageRef = "/la-grande-mobilite", weight = 30 },
+  { name = "Qui sommes-nous\u00A0?", pageRef = "/qui-sommes-nous", weight = 40 },
+]
+engager = [
+  { name = "Devenir bénévole", pageRef = "/devenir-benevole", weight = 10 },
+  { name = "Devenir ambassadeur", pageRef = "/devenir-ambassadeur", weight = 20 },
+]
+informer = [
+  { name = "Vélopolitain", pageRef = "/velopolitain", weight = 10 },
+  { name = "La Grande Mobilité", pageRef = "/la-grande-mobilite", weight = 20 },
+]
+echanger = [
+  { name = "Mentions légales", pageRef = "/mentions-legales", weight = 10 },
+]

@@ -1,0 +1,16 @@
+{{ define "main" }}
+{{- partial "hero.html" . }}
+<div id="app_content" class="d-flex flex-column col-sm-12 col-md-9 col-lg-6 mx-auto mt-4">
+  <p><b>Communiqué de presse</b></p>
+  <p class="small text-muted">{{ .Lastmod | time.Format "2 January 2006" }}</p>
+  {{ .Content }}
+</div>
+<div>
+  <div class="d-flex flex-column col-sm-12 col-md-9 col-lg-6 mx-auto mt-4">
+    Contact&nbsp;: press@mobilitains.fr
+  </div>
+</div>
+<div class="my-3">
+  {{- partial "share-buttons.html" . }}
+</div>
+{{ end }}

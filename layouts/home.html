@@ -1,0 +1,19 @@
+{{ define "main" }}
+{{- with index hugo.Data.launchers site.Params.home.lead }}
+{{- with site.GetPage .article }}
+<div class="card text-center" style="border:none;">
+  {{- with partial "header-image.html" . }}{{ with partial "image-fit.html" (dict "img" . "width" 1920) }}
+  <img src="{{ .RelPermalink }}" class="card-img index-image" alt="">
+  {{- end }}{{ end }}
+  <div class="card-img-overlay d-flex flex-column justify-content-center align-items-center" style="background-color: rgba(0,0,0,0.2);">
+    <h1 class="card-title text-white bg-blue-light p-2 header-title-index">{{ .Params.header.title }}</h1>
+    <p class="card-text text-white bg-blue-light p-1 header-description-index">{{ .Params.header.description }}</p>
+    <a href="{{ .RelPermalink }}" class="btn donation-button rounded btn-lg mx-auto" style="background-color: var(--mobilitains-orange)">
+      En lire plus <i class="fa fa-arrow-right"></i>
+    </a>
+  </div>
+</div>
+{{- end }}
+{{- end }}
+{{- partial "mpanels.html" . }}
+{{ end }}

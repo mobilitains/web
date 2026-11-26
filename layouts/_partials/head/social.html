@@ -1,0 +1,35 @@
+{{- /*
+OpenGraph and Twitter cards, with the same fallback order as the old
+site (first_not_empty in base_mobilitain.html).
+*/ -}}
+{{- $s := site.Params.social -}}
+{{- $og := .Params.og | default dict -}}
+{{- $tw := .Params.twitter | default dict -}}
+{{- $ogTitle := or $og.title $tw.title $s.title -}}
+{{- $twTitle := or $tw.title $og.title $s.title -}}
+{{- $ogDesc := or $og.description $tw.description $s.description -}}
+{{- $twDesc := or $tw.description $og.description $s.description -}}
+{{- $header := partial "header-image.html" . -}}
+{{- $ogImg := partial "social-image.html" (dict "page" . "name" $og.image) | default (partial "social-image.html" (dict "page" . "name" $tw.image)) | default $header | default (resources.Get $s.image) -}}
+{{- $twImg := partial "social-image.html" (dict "page" . "name" $tw.image) | default (partial "social-image.html" (dict "page" . "name" $og.image)) | default $header | default (resources.Get $s.image) -}}
+<meta property="og:title" content="{{ $ogTitle }}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:description" content="{{ $ogDesc }}">
+{{- with $ogImg }}{{ with partial "social-image-fit.html" . }}
+<meta property="og:image" content="{{ .Permalink }}">
+<meta property="og:image:type" content="{{ .MediaType.Type }}">
+<meta property="og:image:width" content="{{ .Width }}">
+<meta property="og:image:height" content="{{ .Height }}">
+{{- end }}{{ end }}
+<meta property="og:image:alt" content="{{ $s.imageAlt }}">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Mobilitains">
+<meta name="twitter:card" content="{{ $s.twitterCard }}">
+<meta name="twitter:site" content="{{ $s.twitterSite }}">
+<meta name="twitter:creator" content="{{ $s.twitterSite }}">
+{{- with $twImg }}{{ with partial "social-image-fit.html" . }}
+<meta name="twitter:image" content="{{ .Permalink }}">
+{{- end }}{{ end }}
+<meta name="twitter:title" content="{{ $twTitle }}">
+<meta name="twitter:description" content="{{ $twDesc }}">

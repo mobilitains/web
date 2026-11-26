@@ -1,0 +1,7 @@
+{{- /* Return the page's header image resource, or nil. */ -}}
+{{- $img := "" -}}
+{{- with .Params.header.image -}}
+  {{- $img = $.Resources.Get . -}}
+  {{- if not $img }}{{ errorf "%s: header image %q not found in bundle" $.File.Path . }}{{ end -}}
+{{- end -}}
+{{- return $img -}}

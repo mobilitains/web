@@ -1,0 +1,3 @@
+{{- /* The page's first paragraph, cut to about 100 characters (old first_paragraph). */ -}}
+{{- $p := index (findRE `(?s)<p>.*?</p>` .Content 1) 0 | default "" -}}
+<p>{{ $p | plainify | htmlUnescape | truncate 100 "…" }}</p>

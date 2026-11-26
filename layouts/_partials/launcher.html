@@ -1,0 +1,37 @@
+{{- /*
+One launcher from data/launchers.yaml.  Context: dict with "slug" and
+"variant" ("grid" or "carousel").
+*/ -}}
+{{- $l := index hugo.Data.launchers .slug -}}
+{{- if not $l }}{{ errorf "launcher %q not found in data/launchers.yaml" .slug }}{{ end -}}
+{{- $page := site.GetPage $l.article -}}
+{{- if not $page }}{{ errorf "launcher %q: article %q not found" .slug $l.article }}{{ end -}}
+{{- $img := resources.Get $l.image -}}
+{{- if not $img }}{{ errorf "launcher %q: image %q not found in assets" .slug $l.image }}{{ end -}}
+{{- if eq .variant "carousel" }}
+<a href="{{ $page.RelPermalink }}">
+  {{- with partial "image-fit.html" (dict "img" $img "width" 1200) }}
+  <img class="d-block w-100" style="height:300px; object-fit:cover;" src="{{ .RelPermalink }}" alt="{{ $l.image_alt }}">
+  {{- end }}
+  <div class="carousel-caption">
+    <h1 class="font-weight-bold bg-blue-light mb-0" style="font-size:1.2em; color: white;">{{ $l.headline }}</h1>
+    <p class="bg-blue-light" style="color: white;">{{ $l.text }}</p>
+  </div>
+</a>
+{{- else }}
+<div class="col-md-3">
+  <div class="thumbnail col-10 col-sm-12">
+    <a href="{{ $page.RelPermalink }}">
+      <div class="shadow-md tbla-container">
+        {{- with partial "image-fit.html" (dict "img" $img "width" 600) }}
+        <img class="rounded" src="{{ .RelPermalink }}" alt="{{ $l.image_alt }}" loading="lazy">
+        {{- end }}
+      </div>
+      <div class="caption pt-2">
+        <h1 class="font-weight-bold" style="font-size:1.2em">{{ $l.headline }}</h1>
+        <p>{{ $l.text }}</p>
+      </div>
+    </a>
+  </div>
+</div>
+{{- end }}

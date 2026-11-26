@@ -1,0 +1,15 @@
+{{- $p := index hugo.Data.panels . -}}
+{{- if not $p }}{{ errorf "panel %q not found in data/panels" . }}{{ end -}}
+{{- $css := resources.Get "css/panel.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}">
+<aside class="d-flex flex-row flex-nowrap col-12">
+  <div class="vertical-line"></div>
+  {{- with $p.image }}{{ with resources.Get . }}
+  <img src="{{ .RelPermalink }}" alt="{{ $p.image_alt }}" class="d-none d-sm-block panel-left-img">
+  {{- end }}{{ end }}
+  <div class="d-flex flex-column col-12 panel-text">
+    <h1>{{ $p.title }}</h1>
+    {{ $p.body | markdownify }}
+  </div>
+</aside>
+<br>

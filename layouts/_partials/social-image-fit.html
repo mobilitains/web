@@ -1,0 +1,8 @@
+{{- /* Social networks want JPEG or PNG, ideally about 1200 px wide. */ -}}
+{{- $img := . -}}
+{{- if in (slice "jpeg" "png") $img.MediaType.SubType -}}
+  {{- if gt $img.Width 1200 }}{{ $img = $img.Resize "1200x" }}{{ end -}}
+{{- else if eq $img.MediaType.SubType "webp" -}}
+  {{- $img = $img.Resize "1200x jpg q85" -}}
+{{- end -}}
+{{- return $img -}}

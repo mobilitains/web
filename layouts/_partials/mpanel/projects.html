@@ -1,0 +1,31 @@
+{{- $projects := site.Params.mpanels.projects }}
+<h1 class="my-3" style="font-weight: 600; letter-spacing:-1px; font-size: 2.2rem;">
+  Les projets Mobilitains
+</h1>
+<div class="row pt-1 d-none d-xl-flex no-gutters">
+  {{- range $projects }}
+  {{ partial "launcher.html" (dict "slug" . "variant" "grid") }}
+  {{- end }}
+</div>
+<div id="carouselIndicators" class="carousel slide d-block d-xl-none" data-ride="carousel">
+  <ol class="carousel-indicators">
+    {{- range $i, $_ := $projects }}
+    <li data-target="#carouselIndicators" data-slide-to="{{ $i }}"{{ if eq $i 0 }} class="active"{{ end }}></li>
+    {{- end }}
+  </ol>
+  <div class="carousel-inner">
+    {{- range $i, $slug := $projects }}
+    <div class="carousel-item{{ if eq $i 0 }} active{{ end }}">
+      {{ partial "launcher.html" (dict "slug" $slug "variant" "carousel") }}
+    </div>
+    {{- end }}
+  </div>
+  <a class="carousel-control-prev" href="#carouselIndicators" role="button" data-slide="prev">
+    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+    <span class="sr-only">Précédent</span>
+  </a>
+  <a class="carousel-control-next" href="#carouselIndicators" role="button" data-slide="next">
+    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+    <span class="sr-only">Suivant</span>
+  </a>
+</div>

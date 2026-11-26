@@ -1,0 +1,32 @@
+<nav class="navbar navbar-expand-xl navbar-dark bg-dark">
+  <div class="d-flex logo-menu-holder">
+    <a class="navbar-brand navbar-logo" href="{{ "/" | relURL }}">
+      {{- with resources.Get "images/M-logo_white-32.png" }}
+      <img class="navbar-logo-image mr-3 ml-lg-0" style="max-width:100%;" src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="Mobilitains logo">
+      {{- end }}
+    </a>
+    <button class="navbar-toggler d-md-none ml-auto mr-2" data-toggle="collapse" data-target=".navbars" aria-label="Menu">
+      <span class="navbar-toggler-icon my-auto ml-1"></span>
+    </button>
+  </div>
+
+  <div class="collapse navbar-collapse navbars" id="collapse_target1">
+    <ul class="navbar-nav ml-auto">
+      {{- range $i, $m := site.Menus.main }}
+      <li class="nav-item">
+        <a class="nav-link {{ if eq (add $i 1) (len site.Menus.main) }}pr-5{{ else }}pr-4{{ end }}" href="{{ .URL }}">{{ .Name }}</a>
+      </li>
+      {{- end }}
+    </ul>
+  </div>
+
+  <div class="dropdown show d-none d-md-flex d-xl-none ml-auto mr-2">
+    <a class="btn bg-dark dropdown-toggle" href="#" role="button" id="nosProjetsDropdown"
+       data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Nos Projets</a>
+    <div class="dropdown-menu bg-dark" aria-labelledby="nosProjetsDropdown">
+      {{- range site.Menus.main }}
+      <a class="dropdown-item" href="{{ .URL }}">{{ .Name }}</a>
+      {{- end }}
+    </div>
+  </div>
+</nav>

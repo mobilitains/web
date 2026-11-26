@@ -1,0 +1,14 @@
+{{ define "main" }}
+<div class="d-flex col-12 col-md-8 flex-column mx-auto my-3">
+  <h1 style="font-size:2rem;">{{ .Title }}</h1>
+  <hr>
+  <ul class="pl-0" style="list-style-type:none;">
+    {{- range .Pages.ByDate.Reverse }}
+    <li class="mb-3">
+      <a href="{{ .RelPermalink }}"><h2 style="font-size:1.4em;">{{ .Title }}</h2></a>
+      <span><i>{{ .Date | time.Format "2 January 2006" }}</i></span>
+    </li>
+    {{- end }}
+  </ul>
+</div>
+{{ end }}

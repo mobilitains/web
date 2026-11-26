@@ -1,0 +1,7 @@
+{{- /* Return the bundle image .name of .page, or nil if .name is empty. */ -}}
+{{- $img := "" -}}
+{{- with .name -}}
+  {{- $img = $.page.Resources.Get . -}}
+  {{- if not $img }}{{ errorf "%s: social image %q not found in bundle" $.page.File.Path . }}{{ end -}}
+{{- end -}}
+{{- return $img -}}

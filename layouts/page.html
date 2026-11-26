@@ -1,0 +1,12 @@
+{{ define "main" }}
+{{- partial "hero.html" . }}
+<div class="container-fluid py-5 px-0">
+  <div id="app_content" class="d-flex flex-column col-sm-12 col-md-10 col-lg-9 m-auto">
+    {{ .Content }}
+  </div>
+  <div class="my-3">
+    {{- partial "share-buttons.html" . }}
+  </div>
+</div>
+{{- partial "mpanels.html" . }}
+{{ end }}

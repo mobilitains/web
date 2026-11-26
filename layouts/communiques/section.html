@@ -1,0 +1,18 @@
+{{ define "main" }}
+<div class="d-flex col-12 col-md-8 flex-column mx-auto my-3">
+  <h1 style="font-size:2rem;">{{ .Title }}</h1>
+  <hr>
+  <ol class="pl-0" style="list-style-type:none;">
+    {{- range .Pages.ByLastmod.Reverse }}
+    <li class="no-gutters">
+      <article class="d-flex col-12 flex-column">
+        <a href="{{ .RelPermalink }}"><h1 style="font-size:1.4em;">{{ .Title }}</h1></a>
+        <span><i>{{ .Lastmod | time.Format "Monday 2 January 2006 à 15:04" }}</i></span>
+        {{ partial "first-paragraph.html" . }}
+      </article>
+    </li>
+    <hr>
+    {{- end }}
+  </ol>
+</div>
+{{ end }}

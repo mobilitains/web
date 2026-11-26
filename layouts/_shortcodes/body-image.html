@@ -1,0 +1,16 @@
+{{- /* Full-width image from the page bundle. */ -}}
+{{- $src := .Get "src" -}}
+{{- $img := .Page.Resources.Get $src -}}
+{{- if not $img }}{{ errorf "%s: body image %q not found in bundle" .Page.File.Path $src }}{{ end -}}
+{{- $alt := .Get "alt" -}}
+{{- if in (slice "jpeg" "png" "webp") $img.MediaType.SubType -}}
+{{- $widths := slice -}}
+{{- range slice 600 1000 }}{{ if lt . $img.Width }}{{ $widths = $widths | append . }}{{ end }}{{ end -}}
+{{- $widths = $widths | append (cond (gt $img.Width 1600) 1600 $img.Width) -}}
+{{- $srcset := slice -}}
+{{- range $widths }}{{ $r := $img.Resize (printf "%dx webp q80" .) }}{{ $srcset = $srcset | append (printf "%s %dw" $r.RelPermalink .) }}{{ end -}}
+{{- $fallback := partial "image-fit.html" (dict "img" $img "width" 1600) -}}
+<img src="{{ $fallback.RelPermalink }}" srcset="{{ delimit $srcset ", " }}" sizes="(min-width: 992px) 75vw, 100vw" width="{{ $fallback.Width }}" height="{{ $fallback.Height }}" alt="{{ $alt }}" class="w-100 my-4" style="height:auto" loading="lazy">
+{{- else -}}
+<img src="{{ $img.RelPermalink }}" alt="{{ $alt }}" class="w-100 my-4" loading="lazy">
+{{- end -}}

@@ -1,0 +1,24 @@
+<footer class="text-center text-lg-start my-5">
+  <div class="footer-social py-5">
+    <div class="social">
+      {{- range site.Params.socialLinks }}
+      <a href="{{ .url }}" aria-label="{{ .name }}"><i class="{{ .icon }}"></i></a>
+      {{- end }}
+    </div>
+  </div>
+  <div class="container pt-2">
+    <div class="row justify-content-center">
+      {{- range slice (dict "menu" "engager" "title" "S'engager") (dict "menu" "informer" "title" "S'informer") (dict "menu" "echanger" "title" "Échanger") }}
+      <div class="col-lg-3 col-md-4 col-sm-4 mb-4 mb-md-0">
+        <h5 class="text-uppercase">{{ .title }}</h5>
+        <ul class="list-unstyled mb-0">
+          {{- range index site.Menus .menu }}
+          {{- if not .URL }}{{ errorf "footer menu entry %q points at a missing page" .Name }}{{ end }}
+          <li><a href="{{ .URL }}" class="footer-text">{{ .Name }}</a></li>
+          {{- end }}
+        </ul>
+      </div>
+      {{- end }}
+    </div>
+  </div>
+</footer>

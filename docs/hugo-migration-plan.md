@@ -507,3 +507,14 @@ Not to be fixed in phase 1, but recorded so nothing is forgotten:
 - Election material (Régionales 2021, Présidentielles 2022, Nationales 2024) that reads as
   current.
 - Home page lead story (`ligne-johanna-rolland-pour-plus-de-mobilite`, 2022).
+- `mentions-legales`: ported verbatim in phase 1.  Stale: "Transport Nantes", cookies and
+  login that no longer exist, `legal@transport-nantes.com`, GPL link to `tn_web`, typos
+  ("visitezf", "coookie"); needs the analytics notice.  The volunteer's home address the old
+  page published was removed (Jeff, 2026-11-26), so the page has no postal address, which
+  mentions légales normally require.
+- `operation-pieton-en` links to `/donation/` (redirected to the home page).
+- Association addresses in content (`contact@`, `photo@`, `redaction@`, `velopolitain@`,
+  `jevousaide@`, `presse@`/`press@` on press releases): check which still work.
+- `partage-espace-public` uses `*` as footnote markers; markdown2 turned them into italics,
+  Goldmark shows them literally.
+- Placeholder page `/lettres/inscription/` (new text) until the Brevo form exists.

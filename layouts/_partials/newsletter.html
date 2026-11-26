@@ -1,0 +1,20 @@
+{{- /*
+Newsletter signup for list .list, with optional .title.  Until the Brevo
+form exists (site.Params.brevo.formURL), link to the signup page.
+*/ -}}
+{{- $href := "" -}}
+{{- with site.Params.brevo.formURL -}}
+  {{- $href = . -}}
+{{- else -}}
+  {{- $href = printf "%s?liste=%s" (site.GetPage "/lettres/inscription").RelPermalink (.list | urlquery) -}}
+{{- end }}
+<div class="container py-5 d-flex justify-content-center" id="newsletter">
+  <div class="row justify-content-center">
+    {{- with .title }}
+    <div><h1 style="font-size: x-large; text-align: center;">{{ . }}</h1></div>
+    {{- end }}
+    <div class="d-flex col-sm-12 justify-content-center">
+      <a class="btn donation-button" href="{{ $href }}">Je m'inscris</a>
+    </div>
+  </div>
+</div>

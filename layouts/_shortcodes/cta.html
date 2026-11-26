@@ -1,0 +1,14 @@
+{{- /*
+Call-to-action button to another page of the site.
+  href:  site path of the target page
+  label: button text
+  style: "inline" (default, old [[cta:]] markup) or "block" (old cta_N fields)
+*/ -}}
+{{- $href := .Get "href" -}}
+{{- $label := .Get "label" -}}
+{{- with site.GetPage $href }}{{ $href = .RelPermalink }}{{ else }}{{ errorf "%s: cta target %q not found" $.Page.File.Path $href }}{{ end -}}
+{{- if eq (.Get "style") "block" -}}
+<a href="{{ $href }}" class="btn donation-button my-3 centered-inline-button">{{ $label }} <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+{{- else -}}
+<p><a href="{{ $href }}" class="btn donation-button btn-lg">{{ $label }} <i class="fa fa-arrow-right" aria-hidden="true"></i></a></p>
+{{- end -}}

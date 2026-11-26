@@ -1,0 +1,14 @@
+{{- /*
+Return a WebP version of .img no wider than .width.  GIFs (possibly
+animated) and SVGs are returned unchanged.
+*/ -}}
+{{- $img := .img -}}
+{{- $out := $img -}}
+{{- if in (slice "jpeg" "png" "webp") $img.MediaType.SubType -}}
+  {{- if gt $img.Width .width -}}
+    {{- $out = $img.Resize (printf "%dx webp q80" .width) -}}
+  {{- else -}}
+    {{- $out = $img.Process "webp q80" -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

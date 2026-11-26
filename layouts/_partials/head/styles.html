@@ -1,0 +1,23 @@
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+<script src="https://kit.fontawesome.com/46b82563d9.js" crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap">
+{{- with resources.Get "images/favico.png" }}
+{{- with .Resize "64x png" }}
+<link rel="icon" type="image/png" href="{{ .RelPermalink }}">
+{{- end }}
+{{- end }}
+{{- $css := resources.Get "css/mobilitains.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+{{- with partial "header-image.html" . }}
+<style>
+.hero-image {
+  background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url("{{ (partial "image-fit.html" (dict "img" . "width" 1920)).RelPermalink }}");
+  height: 40%;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  position: relative;
+}
+</style>
+{{- end }}

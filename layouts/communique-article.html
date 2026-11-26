@@ -1,0 +1,16 @@
+{{- /* Articles that were written as press releases (old communique_presse_1.html). */ -}}
+{{ define "main" }}
+{{- partial "hero.html" . }}
+<div class="container-fluid py-5 px-0">
+  <div id="app_content" class="d-flex flex-column col-sm-12 col-md-10 col-lg-9 m-auto">
+    <p class="font-weight-bold">Communiqué de presse</p>
+    {{ .Content }}
+  </div>
+  <div id="contact" class="d-flex flex-column col-sm-12 col-md-10 col-lg-9 m-auto">
+    <p>Contact presse&nbsp;: presse@mobilitains.fr</p>
+    <p class="font-weight-lighter">Depuis 2018, l’association Les Mobilitains milite en
+    faveur d'une évolution importante de la mobilité multimodale
+    ligérienne et au-delà afin d'améliorer nos déplacements.</p>
+  </div>
+</div>
+{{ end }}

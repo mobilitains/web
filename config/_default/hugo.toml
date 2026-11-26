@@ -35,6 +35,11 @@ typographer = false
 description = "Nous agissons pour une mobilité plus fluide, plus sécurisée et plus vertueuse des villes et des périphéries."
 author = "Les Mobilitains"
 
+# Cloudflare Web Analytics site token (dashboard: Analytics & Logs > Web
+# Analytics).  Empty means no beacon; it is only emitted in production.
+[params.analytics]
+cloudflareToken = ""
+
 [params.social]
 title = "Mobilitains - Pour une mobilité multimodale"
 description = "Nous agissons pour une mobilité plus fluide, plus sécurisée et plus vertueuse"

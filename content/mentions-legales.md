@@ -43,6 +43,12 @@ logiciel et nos besoin d'analyse informatique du moment.  L'existence de
 backups des composants peut engendrer un stockage qui dure plus longtemps dans
 certains cas.
 
+## Mesure d'audience
+
+Nous mesurons la fréquentation du site avec Cloudflare Web Analytics, qui ne
+dépose aucun cookie et ne stocke rien sur votre terminal.  Ce service compte
+les pages vues de façon agrégée, sans vous identifier.
+
 ## Cookies
 
 Notre site utilise des cookies afin de mesurer et améliorer l'expérience

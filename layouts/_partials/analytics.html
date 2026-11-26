@@ -1,0 +1,10 @@
+{{- /*
+Cloudflare Web Analytics (plan, "Analytics"): no cookies, no consent
+banner.  Production builds only, and only once the site token is set in
+params.analytics.cloudflareToken (from the Cloudflare dashboard).
+*/ -}}
+{{- if hugo.IsProduction }}
+{{- with site.Params.analytics.cloudflareToken }}
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{ dict "token" . | jsonify }}'></script>
+{{- end }}
+{{- end }}

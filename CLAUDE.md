@@ -25,18 +25,24 @@ table is authoritative.  The repository is public, licensed AGPL-3.0.
 - `.legacy/` (git-ignored) read-only copies of the old static/media
   trees from `nantes-6p`.  Never edit them.
 - `docs/` plans and notes.
+- `docker/` optional Docker development environment (`docker/README.md`).
 
 ## Environment
 
-There is no Docker toolchain for this repo: everything runs on the host
-from a project-local venv.  The only container is `tnpg`, a throwaway
-Postgres holding the production dump (see `prompt.md` for how to start
-or recreate it).  Hugo comes from PyPI inside `.venv/`; never install it
-system-wide.
+Everything runs either on the host from a project-local venv, or in the
+Docker development environment in `docker/` (see `docker/README.md`),
+which carries the same pinned `requirements.txt` in its own venv.  Hugo
+comes from PyPI in either venv; never install it system-wide.  The
+exporter runs only from the host venv: it needs `tnpg`, a throwaway
+Postgres container holding the production dump (see `prompt.md` for how
+to start or recreate it), which the Docker network cannot reach.  The
+container mounts the whole checkout read-write, `.legacy/` included.
 
 ```sh
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/hugo server          # local preview
+./docker/docker-manage.sh serve    # the same, in Docker
+./docker/docker-manage.sh -h       # all Docker actions
 ```
 
 ## Testing
@@ -45,7 +51,8 @@ Run `tools/check.sh` before handing off any work and before every
 commit, even for changes that look unrelated.  It runs the linter, the
 exporter's tests and a full Hugo build that fails on warnings.  You may
 run it, and any Hugo build or test, without asking.  Never commit with
-a failing check.  If you cannot run it (missing venv, database down),
+a failing check.  `./docker/docker-manage.sh test` runs the same check
+in Docker and counts equally.  If you cannot run it either way,
 say so plainly, explain why, and ask Jeff to run it; do not claim
 success.
 

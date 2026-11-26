@@ -1,0 +1,30 @@
+# Repository-specific name, so this project does not share services,
+# networks or volumes with other repositories' docker/ directories.
+name: mobilitains-web
+
+services:
+  dev-base:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: compile-for-dev
+    image: mobilitains-web-dev
+    working_dir: /devsrc
+    volumes:
+      - ..:/devsrc
+
+  dev-test:
+    extends: dev-base
+    command: ["tools/check.sh"]
+
+  dev-serve:
+    extends: dev-base
+    # Hugo serves at http://localhost:1313/ whatever the bind address;
+    # the host port must stay 1313 for its links and live reload to work.
+    command: ["hugo", "server", "--bind", "0.0.0.0", "--port", "1313"]
+    ports:
+      - "127.0.0.1:1313:1313"
+
+  dev-sh:
+    extends: dev-base
+    command: sleep infinity

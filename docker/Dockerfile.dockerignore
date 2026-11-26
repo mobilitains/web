@@ -1,0 +1,7 @@
+# BuildKit reads this instead of a root .dockerignore for docker/Dockerfile.
+# The image holds only the toolchain; the checkout is bind-mounted at run
+# time, so send just what the Dockerfile copies (and not .legacy/, .venv/,
+# content/ and friends, which run to hundreds of MB).
+*
+!docker/stuff/
+!requirements.txt

@@ -9,6 +9,7 @@ assets/panels/car-icon.png
 assets/panels/ped-icon.png
 assets/panels/tc-icon.png
 assets/press/9c39c4915198a705196138248dfe109f500be271078c41b9f8e0aa50dd52ecca.jpeg
+assets/surveys/delacroix-mobilite-2024-wide-1_banner.jpg
 content/articles/2021-regionales/body/ter-paysage-court.jpg
 content/articles/2021-regionales/header/traffic-1600.jpg
 content/articles/2021-regionales/index.md
@@ -351,6 +352,12 @@ data/panels/left-car.yaml
 data/panels/left-pedestrian.yaml
 data/panels/left-tc.yaml
 data/press_mentions.yaml
+data/surveys/departementales-2021.yaml
+data/surveys/elections-nationales-2024.yaml
+data/surveys/municipales-2020-2.yaml
+data/surveys/municipales-2020.yaml
+data/surveys/presidentielles-2022.yaml
+data/surveys/regionales-2021.yaml
 static/_redirects
 static/download/2021-02_futur-réseau-vélo-métropolitain.pdf
 static/download/20210517_RAC.pdf

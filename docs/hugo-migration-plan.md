@@ -198,9 +198,10 @@ than being served at full size.
 | `/donation/*`, `/photo/*`, `/l/jobs`, `/l/crowdfunding-2021`, `/l/nous-contacter`, `/index2`, `/tb/mlp/*`, `/tb/panel/*`, `/presse/admin/*`, `/auth/*`, `/d/*` | `/` |
 
 Workers static assets read `_redirects` (up to 2,000 static + 100 dynamic rules).  Survey
-redirects are the largest block: about 400 answer URLs plus questions, constituencies and
-surveys, well under 600 in all.  If that ever approaches the limit, move `/questionnaire/*` to
-a lookup in the Worker.
+redirects are the largest block: as built, about 1,480 rules, because answer URLs exist for
+every responder × question pair in two old URL schemes (see "As built" below).  With the rest,
+`_redirects` holds about 1,690 static and 12 dynamic rules.  If that approaches the limit,
+move `/questionnaire/*` to a lookup in the Worker.
 
 Old emails contain `/ml/unsub/newsletter/<token>` links.  Without the database those tokens
 mean nothing, so they land on a page explaining how to unsubscribe through Brevo.
@@ -263,7 +264,9 @@ circonscription) → `SurveyResponder` (a list/candidate: `liste`, `tete_de_list
 `municipales-2026` is a hand-written HTML page: `h2` themes (marche à pied, vélo, transports
 collectifs, urbanisme, métropole en 2050), each with `h3` items and prose.  A one-off script
 (HTML → markdown per `h3`) turns it into the same YAML shape with `sections`, then the file is
-hand-checked.  Source: the `mobilitains/municipales-2026` repo (or a read-only copy from
+hand-checked.  As built: `tools/export/surveys.py --municipales-2026` (needs `pandoc`) wrote
+`data/surveys/municipales-2026.yaml` once; the exporter does not touch it, so it is maintained
+by hand.  Source: the `mobilitains/municipales-2026` repo (or a read-only copy from
 `nantes-6p`).
 
 Surveys without answers (`presidentielles-2022`, `municipales-2026`) are published with their
@@ -280,12 +283,15 @@ election_date: 2021-06-20        # added by hand; not in the DB
 status: archived                 # archived | open | draft
 description: |                   # markdown; the survey's intro text
   ...
-image: regionales-2021.jpg       # optional, from assets/surveys/
+image: surveys/regionales-2021.jpg  # optional, a path under assets/ (social card)
+answers_format: text             # text (archived: escaped, line breaks kept) | markdown
 legacy:                           # only for redirects; never rendered
-  identifier: kgiesTNPQD
+  identifier: kgiesTNPQD         # or source: <URL> for municipales-2026
 sections:                        # optional grouping of questions (themes)
   - id: velo
     title: "Le vélo"
+    text: |                      # optional markdown intro to the section
+      ...
 questions:
   - id: q1                       # stable, human-chosen, used in URLs
     number: "1"
@@ -303,7 +309,7 @@ responders:
     constituency: pays-de-la-loire
     list_name: "..."
     lead_candidate: "..."
-    links: {web: ..., twitter: ..., facebook: ...}
+    links: {web: ..., twitter_list: ..., twitter_candidate: ..., facebook: ...}
     legacy_identifier: ...
     answers:
       q1: |
@@ -344,6 +350,23 @@ Properties this gives:
 - **New surveys.**  Collecting answers happens outside Hugo (a form tool, a spreadsheet,
   later maybe a Worker); a small script turns its export into this YAML shape.  A JSON Schema
   in `tools/` lets CI validate survey files.
+
+As built (phase 1):
+
+- Pages exist for every responder × question pair, answered or not ("La liste n'a pas
+  répondu à cette question."), as the old dropdowns linked to them all.  Question pages
+  exist only for surveys with responders.
+- Old URLs come in two schemes: database ids (until June 2024, tn_web `2e016ba`) and
+  identifier codes.  Both redirect exactly; together about 1,500 rules, and every
+  `/questionnaire/` path in two years of human traffic is covered.  `/questionnaire/*`
+  falls back to `/questionnaires/`.  The old `/questionnaire/question/<responder>` view
+  becomes the constituency page with a `#<responder>` anchor.
+- Data quirks, all in the exporter report: 2 answers attached to another survey's
+  question are skipped; 8 responder/question pairs have two answers (the old view crashed
+  on them): identical ones are kept once, different ones both, in order.
+- `election_date` is set in `tools/export/surveys.py` (first round of each election).
+- Responder ids are unique within a constituency, not a survey (several lists share a name
+  across constituencies), so pages always look responders up by constituency and id.
 
 Rules for the export:
 
@@ -521,6 +544,12 @@ Not to be fixed in phase 1, but recorded so nothing is forgotten:
 - `/ml/*` (signup, `unsub/<token>`, `manage/<token>`) all redirect to that placeholder for
   now; the unsubscribe links in old emails need a page explaining Brevo unsubscription.
 - Petition pages say only that the petition is closed (new text, in the layout).
+- Survey page navigation is new French text in `layouts/_partials/questionnaires/`
+  ("Les réponses", "Choisissez un territoire", "Les autres questions", ...), and
+  `/questionnaires/` is a new list page ("Questionnaires aux candidats").  The old survey
+  footer's contact line (`jevousaide@`) and donation appeal were dropped.
+- `municipales-2026` still asks lists to send answers to `contact@mobilitains.fr`, though
+  the election is past.
 - New page titles with no old equivalent: "Pétitions (archives)" (the new `/petitions/`
   list, which the old site did not have) and "Revue de presse" (`/presse/`, untitled before).
 - `/tb/*` URLs not otherwise mapped (unknown slugs, `/tb/la/`, `/tb/mlp/`, `/tb/panel/`)

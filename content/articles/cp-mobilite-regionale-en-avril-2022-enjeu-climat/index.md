@@ -26,4 +26,4 @@ Face aux urgences climatiques, qui, selon les scientifiques, nous dépasserons d
 
 Les réponses des candidats s’afficheront sur le site des Mobilitains et sur les réseaux sociaux de l’organisation.
 
-[les questions](/questionnaire/questions/presidentielles-2022)
+[les questions](/questionnaires/presidentielles-2022/)

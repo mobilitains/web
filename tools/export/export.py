@@ -8,6 +8,7 @@ asset trees in .legacy/, and writes:
   content/lettres/<slug>/                     newsletter web archive
   content/petitions/<slug>/                   closed petitions (archive)
   data/press_mentions.yaml, assets/press/     press mentions (/presse/)
+  data/surveys/<slug>.yaml, assets/surveys/   candidate surveys (surveys.py)
   data/launchers.yaml, assets/launchers/      home page launchers
   data/panels/<slug>.yaml, assets/panels/     panels
   static/download/                            files linked from content
@@ -45,6 +46,7 @@ import yaml
 from psycopg.rows import dict_row
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import surveys  # noqa: E402
 from tnlinks import transform  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -100,6 +102,8 @@ SPLAT_REDIRECTS = [
     ("/static/download/*", "/download/:splat"),
     # Malformed links shared with an unexpanded "pas trouvé" marker.
     ("/tb/t/velopolitain/*", "/velopolitain/"),
+    # Survey URLs not in the map (e.g. surveys since dropped).
+    ("/questionnaire/*", "/questionnaires/"),
     ("/ml/*", "/lettres/inscription/"),
     ("/observatoire/*", "/velopolitain/"),
     ("/donation/*", "/"),
@@ -275,6 +279,7 @@ class Exporter:
             cols = [c.name for c in cur.description]
             self.press_mentions = [dict(zip(cols, r, strict=True)) for r in cur]
         self.petitions = {r["slug"].lower(): r["slug"] for r in self.petition_rows}
+        surveys.load(self)
 
         # New page paths, keyed by lower-cased slug: new URLs are lower
         # case, and links in content are resolved ignoring case.
@@ -332,11 +337,13 @@ class Exporter:
         self.writer.copy(src, bundle / name)
         return name
 
-    def asset(self, where: str, field_value: str, dest_dir: str) -> str | None:
-        """Copy an asset into assets/<dest_dir>/; return its assets path."""
+    def asset(
+        self, where: str, field_value: str, dest_dir: str, static: bool = False
+    ) -> str | None:
+        """Copy an asset (or old static file) into assets/<dest_dir>/."""
         if not field_value:
             return None
-        src = ASSETS_SRC / field_value
+        src = (STATIC_SRC if static else ASSETS_SRC) / field_value
         if not src.is_file():
             self.missing.append(f"{where}: {field_value}")
             self.report.add("Missing media", where, field_value)
@@ -768,6 +775,7 @@ class Exporter:
         self.export_panels()
         self.export_petitions()
         self.export_press_mentions()
+        surveys.export(self)
         self.writer.text(ROOT / "static" / "_redirects", self.redirects())
 
         buf = io.StringIO()

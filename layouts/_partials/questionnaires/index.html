@@ -1,0 +1,10 @@
+<h1>{{ .Title }}</h1>
+<hr>
+<ul class="pl-0" style="list-style-type:none;">
+  {{- range .Sections.ByDate.Reverse }}
+  <li class="mb-3">
+    <a href="{{ .RelPermalink }}"><h2 style="font-size:1.4em;">{{ .Title }}</h2></a>
+    <span><i>{{ .Date | time.Format "2 January 2006" }}</i></span>
+  </li>
+  {{- end }}
+</ul>

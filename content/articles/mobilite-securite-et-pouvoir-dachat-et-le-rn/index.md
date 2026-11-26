@@ -39,6 +39,6 @@ En attendant, nous voulions partager ici notre frustration et exprimer nos regre
 
 Si vous pouvez agir, nous vous encourageons à (1) voter à chaque tour et (2) contacter les candidats de votre circonscription pour leur demander de répondre à nos questions et de soutenir la mobilité active et douce s'ils sont élus. C'est pendant la période de campagne que nous avons - que vous avez - le plus de levier.
 
-[les réponses](/questionnaire/commune/PBLva01UxJ)
+[les réponses](/questionnaires/elections-nationales-2024/)
 
-[les questions](/questionnaire/repondre/1/elections-nationales-2024)
+[les questions](/questionnaires/elections-nationales-2024/)

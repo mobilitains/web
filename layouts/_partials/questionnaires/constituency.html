@@ -1,0 +1,19 @@
+{{- $d := partial "questionnaires/lookup.html" . }}
+{{- $s := $d.s }}{{ $c := $d.c }}
+{{- partial "questionnaires/heading.html" (dict "s" $s "page" .) }}
+<h2>{{ $c.name }}</h2>
+{{- range $r := where $s.responders "constituency" $c.id }}
+<div class="pt-4" id="{{ $r.id }}">
+  <h3 class="p-3" style="background-color: var(--mobilitains-gris);">{{ $r.list_name }}{{ with $r.lead_candidate }} (<i>{{ . }}</i>){{ end }}</h3>
+  {{- partial "questionnaires/responder-links.html" $r }}
+  {{- if not $r.answers }}
+  <p>La liste n'a pas répondu à ce questionnaire.</p>
+  {{- else }}
+  {{- range $q := $s.questions }}
+  {{- $a := index $r.answers $q.id }}
+  <h4 style="font-size:1.1em;" class="pt-2"><a href="{{ (site.GetPage (printf "/questionnaires/%s/%s/%s/%s" $s.slug $c.id $r.id $q.id)).RelPermalink }}">{{ $q.number }}. {{ $q.title }}</a></h4>
+  {{- with $a }}{{ partial "questionnaires/text.html" (dict "s" $s "page" $ "text" .) }}{{ else }}<p class="text-muted">La liste n'a pas répondu à cette question.</p>{{ end }}
+  {{- end }}
+  {{- end }}
+</div>
+{{- end }}

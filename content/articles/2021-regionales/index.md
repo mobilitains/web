@@ -54,10 +54,10 @@ Je signe la pétition de ma région :
 
 ### Avec les élus, nous souhaitons les interroger et les suivre dans leurs actions 
 
-Vous êtes candidat.e aux [régionales](/questionnaire/questions/regionales-2021) ou aux [départementales](/questionnaire/questions/departementales-2021) ?  Alors répondez à notre questionnaire et
+Vous êtes candidat.e aux [régionales](/questionnaires/regionales-2021/) ou aux [départementales](/questionnaires/departementales-2021/) ?  Alors répondez à notre questionnaire et
 comptez sur nous pour vous suivre et vous accompagner dans le
 déploiement concret de votre mandat.
 
 
-{{< button-externe href="/questionnaire/commune/3" label="Consulter ma région" >}}
-{{< button-externe href="/questionnaire/commune/4" label="Consulter mon département" >}}
+{{< button-externe href="/questionnaires/regionales-2021/" label="Consulter ma région" >}}
+{{< button-externe href="/questionnaires/departementales-2021/" label="Consulter mon département" >}}

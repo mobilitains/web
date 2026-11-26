@@ -1,0 +1,13 @@
+{{- /* The survey data for a survey page: survey, question, constituency, responder. */ -}}
+{{- $s := index hugo.Data.surveys .Params.survey -}}
+{{- if not $s }}{{ errorf "%s: no survey %q" .RelPermalink .Params.survey }}{{ end -}}
+{{- $out := dict "s" $s -}}
+{{- with .Params.question }}{{ $out = merge $out (dict "q" (index (where $s.questions "id" .) 0)) }}{{ end -}}
+{{- with .Params.constituency }}{{ $out = merge $out (dict "c" (index (where $s.constituencies "id" .) 0)) }}{{ end -}}
+{{- with .Params.responder -}}
+  {{- /* Responder ids are unique only within a constituency. */ -}}
+  {{- $rs := where (where $s.responders "constituency" $.Params.constituency) "id" . -}}
+  {{- if ne (len $rs) 1 }}{{ errorf "%s: %d responders %q in %q" $.RelPermalink (len $rs) . $.Params.constituency }}{{ end -}}
+  {{- $out = merge $out (dict "r" (index $rs 0)) -}}
+{{- end -}}
+{{- return $out -}}

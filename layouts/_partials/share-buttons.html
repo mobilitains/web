@@ -1,12 +1,11 @@
-{{- $u := .Permalink | urlquery }}
 <div id="share-buttons" class="d-flex flex-row col-12 mb-2 justify-content-center">
   <i class="fa-solid fa-share-nodes pt-1 mr-5" style="font-size:40px;color:var(--body-text)"></i>
-  <a href="https://twitter.com/intent/tweet?url={{ $u }}" target="_blank" rel="noopener"
+  <a href="https://twitter.com/intent/tweet?url={{ .Permalink }}" target="_blank" rel="noopener"
      class="d-flex border-circle p-2 mr-2 font-xl border-blue-light bg-blue-light"
      style="width:fit-content;color:white;" aria-label="Partager sur Twitter">
     <i class="fab fa-twitter mx-auto"></i>
   </a>
-  <a href="https://www.facebook.com/share.php?u={{ $u }}" target="_blank" rel="noopener"
+  <a href="https://www.facebook.com/share.php?u={{ .Permalink }}" target="_blank" rel="noopener"
      class="d-flex border-circle p-2 font-xl border-blue-light bg-blue-light"
      style="width:fit-content;color:white;" aria-label="Partager sur Facebook">
     <i class="fab fa-facebook"></i>

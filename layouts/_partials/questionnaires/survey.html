@@ -1,0 +1,34 @@
+{{- $d := partial "questionnaires/lookup.html" . }}
+{{- $s := $d.s }}
+{{- partial "questionnaires/heading.html" (dict "s" $s "page" .) }}
+<div class="text-info">{{ partial "questionnaires/md.html" (dict "page" . "text" $s.description) }}</div>
+{{- $page := . }}
+{{- $sections := $s.sections | default (slice (dict "id" "")) }}
+{{- range $sec := $sections }}
+  {{- with $sec.title }}<h2 class="pt-4">{{ . }}</h2>{{ end }}
+  {{- partial "questionnaires/md.html" (dict "page" $page "text" $sec.text) }}
+  {{- range $q := $s.questions }}
+    {{- if eq ($q.section | default "") $sec.id }}
+    <div class="pt-3 pb-2" id="{{ $q.id }}">
+      <p><b>
+        {{- if $s.responders }}<a href="{{ (site.GetPage (printf "/questionnaires/%s/q/%s" $s.slug $q.id)).RelPermalink }}">{{ end -}}
+        {{ $q.number }}.  {{ $q.title }}
+        {{- if $s.responders }}</a>{{ end -}}
+      </b></p>
+      {{ partial "questionnaires/md.html" (dict "page" $page "text" $q.text) }}
+    </div>
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- with $s.constituencies }}
+<h2 class="pt-4">Les réponses</h2>
+<p>Choisissez un territoire&nbsp;:</p>
+<ul>
+  {{- range $c := . }}
+  {{- $rs := where $s.responders "constituency" $c.id }}
+  {{- $answered := 0 }}{{ range $rs }}{{ if .answers }}{{ $answered = add $answered 1 }}{{ end }}{{ end }}
+  <li><a href="{{ (site.GetPage (printf "/questionnaires/%s/%s" $s.slug $c.id)).RelPermalink }}">{{ $c.name }}</a>
+    <span class="text-muted small">({{ len $rs }} {{ cond (gt (len $rs) 1) "listes" "liste" }}, {{ $answered }} {{ cond (gt $answered 1) "ont répondu" "a répondu" }})</span></li>
+  {{- end }}
+</ul>
+{{- end }}

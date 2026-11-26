@@ -7,9 +7,16 @@ site (first_not_empty in base_mobilitain.html).
 {{- $tw := .Params.twitter | default dict -}}
 {{- $ogTitle := or $og.title $tw.title $s.title -}}
 {{- $twTitle := or $tw.title $og.title $s.title -}}
-{{- $ogDesc := or $og.description $tw.description $s.description -}}
-{{- $twDesc := or $tw.description $og.description $s.description -}}
+{{- /* Generated pages may give markdown, rendered and shortened here. */ -}}
+{{- $fromMd := "" -}}
+{{- with $og.description_md }}{{ $fromMd = $.RenderString . | plainify | htmlUnescape | truncate 200 }}{{ end -}}
+{{- $ogDesc := or $og.description $tw.description $fromMd $s.description -}}
+{{- $twDesc := or $tw.description $og.description $fromMd $s.description -}}
 {{- $header := partial "header-image.html" . -}}
+{{- /* Pages without a bundle (generated survey pages) may name an asset. */ -}}
+{{- with .Params.social_asset -}}
+  {{- with resources.Get . }}{{ $header = $header | default . }}{{ else }}{{ errorf "%s: social asset %q not found" $.RelPermalink . }}{{ end -}}
+{{- end -}}
 {{- $ogImg := partial "social-image.html" (dict "page" . "name" $og.image) | default (partial "social-image.html" (dict "page" . "name" $tw.image)) | default $header | default (resources.Get $s.image) -}}
 {{- $twImg := partial "social-image.html" (dict "page" . "name" $tw.image) | default (partial "social-image.html" (dict "page" . "name" $og.image)) | default $header | default (resources.Get $s.image) -}}
 <meta property="og:title" content="{{ $ogTitle }}">

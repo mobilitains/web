@@ -1,0 +1,8 @@
+{{- /* Survey title and archive notice, linking back to the survey. */ -}}
+{{- $sp := site.GetPage (printf "/questionnaires/%s" .s.slug) }}
+<div class="pb-3">
+  <h1>{{ if ne $sp .page }}<a href="{{ $sp.RelPermalink }}">{{ .s.title }}</a>{{ else }}{{ .s.title }}{{ end }}</h1>
+  {{- if eq .s.status "archived" }}
+  <p>Ce questionnaire n'est plus d'actualité.</p>
+  {{- end }}
+</div>

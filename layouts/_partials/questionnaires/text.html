@@ -1,0 +1,8 @@
+{{- /* An answer: archived answers are plain text (escaped, line breaks kept). */ -}}
+{{- if eq .s.answers_format "markdown" }}
+{{ .page.RenderString (dict "display" "block") .text }}
+{{- else }}
+{{- range split .text "\n\n" }}
+<p>{{ replace (htmlEscape .) "\n" "<br>\n" | safeHTML }}</p>
+{{- end }}
+{{- end }}

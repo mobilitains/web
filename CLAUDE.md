@@ -1,0 +1,113 @@
+# Mobilitains website
+
+Static Hugo site for https://www.mobilitains.fr/, migrated from a Django
+site (`transport-nantes/tn_web`) and deployed as Cloudflare Workers static
+assets.  The plan is `docs/hugo-migration-plan.md`; its "Decisions taken"
+table is authoritative.  The repository is public, licensed AGPL-3.0.
+
+## Languages
+
+- The **website content is French (fr_FR)**: page text, front matter
+  titles and descriptions, menu labels, template strings visible to
+  visitors, `alt` text.  Use correct accents and French typography
+  (non-breaking space before `: ; ! ?` and inside « guillemets »).
+- **Everything else is British English (en_GB)**: code, identifiers,
+  code comments, commit messages, documentation in `docs/`, README,
+  exporter reports.
+
+## Layout
+
+- `config/_default/` Hugo config (language, menus, permalinks).
+- `content/`, `data/`, `layouts/`, `assets/`, `static/` standard Hugo.
+- `tools/export/` Python exporter from the Django Postgres dump and the
+  legacy asset trees to `content/` and `data/`.  Re-runnable and
+  deterministic; it writes its report outside `content/`.
+- `.legacy/` (git-ignored) read-only copies of the old static/media
+  trees from `nantes-6p`.  Never edit them.
+- `docs/` plans and notes.
+
+## Environment
+
+There is no Docker toolchain for this repo: everything runs on the host
+from a project-local venv.  The only container is `tnpg`, a throwaway
+Postgres holding the production dump (see `prompt.md` for how to start
+or recreate it).  Hugo comes from PyPI inside `.venv/`; never install it
+system-wide.
+
+```sh
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/hugo server          # local preview
+```
+
+## Testing
+
+Run `tools/check.sh` before handing off any work and before every
+commit, even for changes that look unrelated.  It runs the linter, the
+exporter's tests and a full Hugo build that fails on warnings.  You may
+run it, and any Hugo build or test, without asking.  Never commit with
+a failing check.  If you cannot run it (missing venv, database down),
+say so plainly, explain why, and ask Jeff to run it; do not claim
+success.
+
+## Safety
+
+- Never commit DB dumps, subscriber/candidate/journalist email addresses
+  (`email_liste`, `email_person`, `tn_web/PRESS.txt`), mailing-list
+  exports or credentials.
+- `nantes-6p` (`jeff@194.195.242.20`) is read-only: read under
+  `/var/www/` only; never write, restart or install there.
+- Never deploy to Cloudflare without Jeff's explicit go-ahead.
+
+## Style
+
+- Follow the formatter/linter config (`ruff` for Python); do not impose
+  your own taste or make whitespace/formatting changes unrelated to the
+  task.
+- Comment where it explains why, not what.
+- Phase 1 does not rewrite content: record stale or broken content in
+  the exporter report or the plan's "Content review list" and move on.
+
+## Subagents
+
+Delegate when a subtask would flood the main context with disposable
+output (broad searches, large file or DB dumps, exploratory research),
+or when it suits a different model (a cheaper one for a narrow,
+well-specified job; a stronger one for something hard).  Do small or
+tightly coupled work inline: spawning costs time and loses shared
+context.
+
+## Code review
+
+Any non-trivial change gets an independent review before it is
+committed or handed off.  Trivial means typo fixes, comment tweaks or
+one-line non-logic edits; treat anything ambiguous as non-trivial.  The
+same applies whatever the code's origin: your own work, another
+session's, or a human's.
+
+- During implementation, do a light self-review of each step to catch
+  obvious mistakes early.
+- When a change is believed complete, run a heavier review: a few
+  focused reviewer subagents in parallel (correctness, security and
+  privacy, compliance with these instructions), or `/code-review`.
+- Say when a review starts and that you are waiting on it, count each
+  launch out loud ("launching the second review subagent"), and report
+  what it found and how each point was handled.
+- After substantive fixes, re-review with a fresh subagent.  A review
+  passes when it is clean, has only trivial findings, or only findings
+  deliberately left with a stated reason.  Past about three rounds,
+  suspect a loop or a deeper problem and ask Jeff.
+- Reviews are read-only: they report, they do not fix or commit.
+  Findings cite file and line, state the triggering condition and
+  impact ("crashes when X because Y"), are ranked by severity, and stay
+  within the diff plus what is needed to verify them.  Skip pre-existing
+  issues, untouched lines, nitpicks and anything the linter or build
+  already catches.  If nothing is found, say so.
+- Judge feedback, human or subagent, on its merits.  If you disagree,
+  say so and why rather than silently complying or ignoring it.
+
+## Git
+
+Before running any git or gh command, you must first read and follow
+`GIT.md`.
+
+When you have read this file, say so aloud: "I have read CLAUDE.md."

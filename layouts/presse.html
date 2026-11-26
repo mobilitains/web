@@ -1,0 +1,34 @@
+{{- /* Press mentions (old press/press_list_view.html), from data/press_mentions.yaml. */ -}}
+{{ define "main" }}
+<div class="container-fluid">
+  <div class="row row-cols-1 row-cols-lg-2 m-2">
+    {{- range $m := hugo.Data.press_mentions }}
+    {{- $words := split .summary " " }}
+    {{- $summary := delimit (first 10 $words) " " }}
+    {{- if gt (len $words) 10 }}{{ $summary = printf "%s …" $summary }}{{ end }}
+    {{- $img := "" }}
+    {{- with .image }}
+      {{- with resources.Get . }}{{ $img = partial "image-fit.html" (dict "img" . "width" 600) }}
+      {{- else }}{{ errorf "press mention image %q not found in assets" . }}{{ end }}
+    {{- end }}
+    {{- $body := partial "press-card-body.html" (dict "m" . "summary" $summary "wrap" (ne $img "")) }}
+    <div class="col my-1 press-card">
+      <div class="card p-0 h-100">
+        {{- with $img }}
+        <div class="row no-gutters">
+          <div class="col-md-4">
+            <a href="{{ $m.url }}" target="_blank" rel="noopener">
+              <img src="{{ .RelPermalink }}" class="card-img press-card-image" alt="{{ $m.newspaper }}">
+            </a>
+          </div>
+          <div class="col-md-8">{{ $body }}</div>
+        </div>
+        {{- else }}
+        {{ $body }}
+        {{- end }}
+      </div>
+    </div>
+    {{- end }}
+  </div>
+</div>
+{{ end }}

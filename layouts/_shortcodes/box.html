@@ -1,0 +1,7 @@
+{{- /* Coloured box from the old petition template (parts 2 and 4). */ -}}
+{{- $colours := dict "blue" "#EAF3FC" "orange" "#FFB686" -}}
+{{- $c := index $colours (.Get "colour") -}}
+{{- if not $c }}{{ errorf "%s: box: unknown colour %q" .Page.File.Path (.Get "colour") }}{{ end -}}
+<div class="pl-1 pr-1 pt-1" style="background-color: {{ $c | safeCSS }};">
+{{ .Inner | .Page.RenderString (dict "display" "block") }}
+</div>

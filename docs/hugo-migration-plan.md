@@ -518,3 +518,10 @@ Not to be fixed in phase 1, but recorded so nothing is forgotten:
 - `partage-espace-public` uses `*` as footnote markers; markdown2 turned them into italics,
   Goldmark shows them literally.
 - Placeholder page `/lettres/inscription/` (new text) until the Brevo form exists.
+- `/ml/*` (signup, `unsub/<token>`, `manage/<token>`) all redirect to that placeholder for
+  now; the unsubscribe links in old emails need a page explaining Brevo unsubscription.
+- Petition pages say only that the petition is closed (new text, in the layout).
+- New page titles with no old equivalent: "Pétitions (archives)" (the new `/petitions/`
+  list, which the old site did not have) and "Revue de presse" (`/presse/`, untitled before).
+- `/tb/*` URLs not otherwise mapped (unknown slugs, `/tb/la/`, `/tb/mlp/`, `/tb/panel/`)
+  redirect to the home page rather than returning 404.

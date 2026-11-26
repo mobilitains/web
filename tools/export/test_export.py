@@ -101,3 +101,20 @@ def test_markdown_link_to_old_site_rewritten(ex):
         "t", "[v](https://www.mobilitains.fr/tb/t/velopolitain/?utm_source=x)"
     )
     assert out == "[v](/velopolitain/?utm_source=x)"
+
+
+def test_redirects_list_both_slash_forms_and_splats_last(ex):
+    lines = ex.redirects().splitlines()
+    assert "/tb/t/velopolitain/ /velopolitain/ 301" in lines
+    assert "/tb/t/velopolitain /velopolitain/ 301" in lines
+    assert "/l/mentions-legales /mentions-legales/ 301" in lines
+    rules = [line for line in lines if line and not line.startswith("#")]
+    first_splat = next(i for i, line in enumerate(rules) if "*" in line)
+    assert all("*" in line for line in rules[first_splat:])
+    assert rules[-1] == "/tb/* / 301"
+
+
+def test_redirects_refuse_conflicts(ex):
+    ex.url_map["/l/mentions-legales/"] = "/ailleurs/"
+    with pytest.raises(RuntimeError):
+        ex.redirects()

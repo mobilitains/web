@@ -1,0 +1,13 @@
+{{- /* Card text; only cards with an image had the .card-body-text wrapper. */ -}}
+<div class="card-body">
+  <a href="{{ .m.url }}" class="stretched-link text-muted text-decoration-none font-weight-bold">{{ .m.newspaper }}</a>
+  {{- if .wrap }}
+  <div class="card-body-text">
+    <h5 class="card-title">{{ .m.title }}</h5>
+    <p class="card-text">{{ .summary }}</p>
+  </div>
+  {{- else }}
+  <h5 class="card-title">{{ .m.title }}</h5>
+  <p class="card-text">{{ .summary }}</p>
+  {{- end }}
+</div>

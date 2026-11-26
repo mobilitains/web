@@ -6,9 +6,12 @@ asset trees in .legacy/, and writes:
   content/<slug>/, content/articles/<slug>/   articles (TopicBlogItem)
   content/communiques/<slug>/                 press releases
   content/lettres/<slug>/                     newsletter web archive
+  content/petitions/<slug>/                   closed petitions (archive)
+  data/press_mentions.yaml, assets/press/     press mentions (/presse/)
   data/launchers.yaml, assets/launchers/      home page launchers
   data/panels/<slug>.yaml, assets/panels/     panels
   static/download/                            files linked from content
+  static/_redirects                           old URL -> new URL (301s)
   tools/export/report.md                      what needs a human look
   tools/export/url-map.csv                    old URL -> new URL
 
@@ -68,6 +71,47 @@ ROOT_SLUGS = {
 SKIP = {
     ("email", "test-email"): "test object, not real content",
 }
+
+PETITION_HERO = "asso_tn/traffic-1600.jpg"
+
+# Old URLs outside the exported objects (see the plan's URL table).
+EXACT_REDIRECTS = [
+    ("/l/mentions-legales", "/mentions-legales/"),
+    ("/ml/inscrire", "/lettres/inscription/"),
+    ("/ml/newsletters-signup", "/lettres/inscription/"),
+    ("/l/jobs", "/"),
+    ("/l/crowdfunding-2021", "/"),
+    ("/l/nous-contacter", "/"),
+    ("/l/preferences/", "/"),
+    ("/index2", "/"),
+    ("/donation/", "/"),
+    ("/photo/", "/"),
+    ("/observatoire/", "/velopolitain/"),
+    ("/auth/", "/"),
+    ("/d/", "/"),
+    ("/presse/admin/", "/"),
+    ("/tb/e/", "/lettres/"),
+]
+
+# Prefix rules.  Cloudflare allows 100 of these; exact rules come first.
+# A splat may match the empty string, but "/x/*" does not match "/x",
+# which EXACT_REDIRECTS covers.
+SPLAT_REDIRECTS = [
+    ("/static/download/*", "/download/:splat"),
+    # Malformed links shared with an unexpanded "pas trouvé" marker.
+    ("/tb/t/velopolitain/*", "/velopolitain/"),
+    ("/ml/*", "/lettres/inscription/"),
+    ("/observatoire/*", "/velopolitain/"),
+    ("/donation/*", "/"),
+    ("/photo/*", "/"),
+    ("/presse/admin/*", "/"),
+    ("/auth/*", "/"),
+    ("/d/*", "/"),
+    ("/l/edit-username/*", "/"),
+    # Anything else under the old TopicBlog app (/tb/mlp/, /tb/panel/,
+    # /tb/la/, unknown slugs): the plan sends these to the home page.
+    ("/tb/*", "/"),
+]
 
 SITE_HOSTS = {"www.mobilitains.fr", "mobilitains.fr"}
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
@@ -218,10 +262,19 @@ class Exporter:
         self.panels = self.rows("topicblogpanel")
         with self.conn.cursor() as cur:
             cur.execute(
-                "select distinct slug from mailing_list_petition "
-                "where slug is not null order by slug"
+                "select p.*, m.list_created from mailing_list_petition p "
+                "join mailing_list_mailinglist m on m.id = p.mailing_list_id "
+                "order by p.slug"
             )
-            self.petitions = {r[0].lower(): r[0] for r in cur.fetchall()}
+            cols = [c.name for c in cur.description]
+            self.petition_rows = [dict(zip(cols, r, strict=True)) for r in cur]
+            cur.execute(
+                "select * from press_pressmention "
+                "order by article_publication_date desc, newspaper_name, id"
+            )
+            cols = [c.name for c in cur.description]
+            self.press_mentions = [dict(zip(cols, r, strict=True)) for r in cur]
+        self.petitions = {r["slug"].lower(): r["slug"] for r in self.petition_rows}
 
         # New page paths, keyed by lower-cased slug: new URLs are lower
         # case, and links in content are resolved ignoring case.
@@ -265,6 +318,19 @@ class Exporter:
             return None
         self.writer.copy(src, bundle / field_value)
         return field_value
+
+    def static_media(self, where: str, field_value: str, bundle: Path) -> str | None:
+        """Copy an old static file (e.g. 'asso_tn/x.jpg') into a bundle."""
+        if not field_value:
+            return None
+        src = STATIC_SRC / field_value
+        if not src.is_file():
+            self.missing.append(f"{where}: {field_value}")
+            self.report.add("Missing media", where, field_value)
+            return None
+        name = Path(field_value).name
+        self.writer.copy(src, bundle / name)
+        return name
 
     def asset(self, where: str, field_value: str, dest_dir: str) -> str | None:
         """Copy an asset into assets/<dest_dir>/; return its assets path."""
@@ -381,11 +447,6 @@ class Exporter:
                 if low not in self.petitions:
                     self.report.add("Unknown petitions (text kept)", where, original)
                     return label
-                self.report.add(
-                    "Petition links (pages come with the petitions milestone)",
-                    where,
-                    f"/petitions/{low}/",
-                )
                 return f"[{label}](/petitions/{low}/)"
             if cls == "don":
                 self.report.add("Donation markup stripped", where, original)
@@ -583,6 +644,93 @@ class Exporter:
             self.writer.text(ROOT / "data" / "panels" / f"{r['slug']}.yaml", out)
         self.counts["Panels"] = len(self.panels)
 
+    def export_petitions(self) -> None:
+        for r in self.petition_rows:
+            slug = r["slug"]
+            where = f"petition/{slug}"
+            bundle = ROOT / "content" / "petitions" / slug.lower()
+            # The old view hard-coded the hero for every petition.
+            fm = {
+                "title": r["og_title"].strip() or r["twitter_title"].strip() or slug,
+                "date": iso(r["list_created"]),
+                "header": {
+                    "image": self.static_media(where, PETITION_HERO, bundle),
+                    "title": "C'est l'heure de changer",
+                },
+                "social_description": clean(r["meta_description"]),
+                "og": {
+                    "title": r["og_title"].strip(),
+                    "description": clean(r["og_description"]),
+                    "image": self.static_media(where, r["og_image"], bundle),
+                },
+                "twitter": {
+                    "title": r["twitter_title"].strip(),
+                    "description": clean(r["twitter_description"]),
+                    "image": self.static_media(where, r["twitter_image"], bundle),
+                },
+                "legacy_url": f"/ml/petition/{slug}/",
+            }
+
+            def boxed(colour: str, md: str) -> str:
+                if not md:
+                    return ""
+                return f'{{{{< box colour="{colour}" >}}}}\n{md}\n{{{{< /box >}}}}'
+
+            body = self.join(
+                [
+                    self.convert(where, r["petition1_md"]),
+                    boxed("blue", self.convert(where, r["petition2_md"])),
+                    self.convert(where, r["petition3_md"]),
+                    boxed("orange", self.convert(where, r["petition4_md"])),
+                ]
+            )
+            self.writer.text(bundle / "index.md", front_matter(fm) + "\n" + body)
+        self.counts["Petitions"] = len(self.petition_rows)
+
+    def export_press_mentions(self) -> None:
+        data = []
+        for r in self.press_mentions:
+            where = f"press_mention/{r['id']}"
+            data.append(
+                {
+                    "newspaper": r["newspaper_name"].strip(),
+                    "url": r["article_link"].strip(),
+                    "title": r["article_title"].strip(),
+                    "summary": clean(r["article_summary"]),
+                    "date": r["article_publication_date"].isoformat(),
+                    "image": self.asset(where, r["og_image"], "press"),
+                }
+            )
+        data = [{k: v for k, v in d.items() if v} for d in data]
+        out = "# Generated by tools/export/export.py.\n" + yaml.safe_dump(
+            data, allow_unicode=True, sort_keys=False, width=1000
+        )
+        self.writer.text(ROOT / "data" / "press_mentions.yaml", out)
+        self.counts["Press mentions"] = len(data)
+
+    def redirects(self) -> str:
+        """The _redirects file: exact old URLs first, then the splat rules."""
+        exact: dict[str, str] = {}
+        for old, new in [*self.url_map.items(), *EXACT_REDIRECTS]:
+            # It is not documented whether Cloudflare treats /a and /a/
+            # as the same.  Django's APPEND_SLASH answered /a for routes
+            # ending in a slash, so list both forms of those.
+            for variant in {old, old.rstrip("/") or "/"}:
+                if exact.setdefault(variant, new) != new:
+                    raise RuntimeError(f"conflicting redirects for {variant}")
+        lines = [
+            "# Generated by tools/export/export.py.  Do not edit by hand:",
+            "# change the exporter (or, after cutover, this file) instead.",
+            "",
+        ]
+        lines += [f"{old} {exact[old]} 301" for old in sorted(exact)]
+        lines += [""]
+        lines += [f"{old} {new} 301" for old, new in SPLAT_REDIRECTS]
+        for line in lines:
+            if len(line) > 1000:
+                raise RuntimeError(f"redirect rule too long: {line[:80]}...")
+        return "\n".join(lines) + "\n"
+
     # -- run ----------------------------------------------------------
 
     def run(self) -> int:
@@ -618,6 +766,9 @@ class Exporter:
         self.export_emails()
         self.export_launchers()
         self.export_panels()
+        self.export_petitions()
+        self.export_press_mentions()
+        self.writer.text(ROOT / "static" / "_redirects", self.redirects())
 
         buf = io.StringIO()
         w = csv.writer(buf, lineterminator="\n")

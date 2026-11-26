@@ -9,6 +9,11 @@
 {{- end }}
 {{- $css := resources.Get "css/mobilitains.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+{{- range .Params.styles }}
+{{- with resources.Get . }}{{ with . | minify | fingerprint }}
+<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+{{- end }}{{ else }}{{ errorf "%s: stylesheet %q not found in assets" $.File.Path . }}{{ end }}
+{{- end }}
 {{- with partial "header-image.html" . }}
 <style>
 .hero-image {

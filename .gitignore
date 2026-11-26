@@ -1,1 +1,11 @@
 .legacy/
+.venv/
+public/
+resources/
+node_modules/
+.hugo_build.lock
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+# Exporter output that must never be published (internal author notes).
+tools/export/private/

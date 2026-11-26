@@ -9,3 +9,5 @@ __pycache__/
 .ruff_cache/
 # Exporter output that must never be published (internal author notes).
 tools/export/private/
+.wrangler/
+.parity-cache/

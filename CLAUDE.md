@@ -24,6 +24,10 @@ table is authoritative.  The repository is public, licensed AGPL-3.0.
   deterministic; it writes its report outside `content/`.
 - `.legacy/` (git-ignored) read-only copies of the old static/media
   trees from `nantes-6p`.  Never edit them.
+- `tools/verify/` checks of the built site (links, URL coverage, content
+  parity).
+- `worker/`, `wrangler.jsonc` the Cloudflare Worker and its config;
+  `docs/deploy.md` is the deploy runbook.
 - `docs/` plans and notes.
 - `docker/` optional Docker development environment (`docker/README.md`).
 
@@ -63,10 +67,13 @@ not executable.)
 
 Run `tools/check.sh` before handing off any work and before every
 commit, even for changes that look unrelated.  It runs the linter, the
-exporter's tests and a full Hugo build that fails on warnings.  You may
+Python tests, the Worker tests (`node --test`), a full Hugo build that
+fails on warnings, and a check of the built site's internal links.  You may
 run it, and any Hugo build or test, without asking.  Never commit with
 a failing check.  `./docker/docker-manage.sh test` runs the same check
-in Docker and counts equally.  If you cannot run it either way,
+in Docker and counts equally, except that the image has no Node, so it
+skips the Worker tests (and says so): after changing `worker/`, run
+`node --test worker/*.test.js` on the host too.  If you cannot run it either way,
 say so plainly, explain why, and ask Jeff to run it; do not claim
 success.
 

@@ -1,0 +1,27 @@
+# The same gate as before a commit (tools/check.sh): lint, Python and
+# Worker tests, a strict Hugo build and the internal link check.
+# Deployment is not automated yet: it needs Cloudflare credentials and
+# Jeff's go-ahead (docs/deploy.md).
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m venv .venv && .venv/bin/pip install -r requirements.txt
+      - run: tools/check.sh

@@ -18,9 +18,10 @@ Options (before ACTION):
   -b     Rebuild the image without Docker cache first (test, serve, sh)
 
 Actions:
-  test   Without arguments, run tools/check.sh: lint, exporter tests and
-         a strict Hugo build.  With arguments, run only pytest with them
-         (for example: test -k slug)
+  test   Without arguments, run tools/check.sh: lint, Python tests, a
+         strict Hugo build and the link check (no Node in the image, so
+         the Worker tests are skipped).  With arguments, run only
+         pytest with them (for example: test -k slug)
   serve  Run hugo server on http://localhost:1313/ (loopback only);
          arguments are added to it (for example: serve -D)
   sh     Open a bash shell; later calls join the same container, which

@@ -24,7 +24,7 @@ Actions:
 
 | Action | Effect |
 |---|---|
-| `test` | Without arguments, run `tools/check.sh`: lint, exporter tests and a strict Hugo build.  With arguments, run only pytest with them (`test -k slug`) |
+| `test` | Without arguments, run `tools/check.sh`: lint, Python tests, a strict Hugo build and the link check (the image has no Node, so the Worker tests are skipped).  With arguments, run only pytest with them (`test -k slug`) |
 | `serve` | Run `hugo server` on <http://localhost:1313/> (loopback only); arguments are added to it (`serve -D`) |
 | `sh` | Open a bash shell; later calls join the same container, which stops when the last shell exits.  Arguments go to bash |
 | `down` | Stop and remove the stack's containers and network |

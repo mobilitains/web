@@ -38,9 +38,9 @@ Vous êtes responsable du respect du droit à l'image d'autrui ainsi que le resp
 
 ## Participer
 
-Le [formulaire de soumission](/photo/upload/) n'attend que vous.
+Le [formulaire de soumission](/) n'attend que vous.
 
-{{< button-externe href="/photo/upload/" label="formulaire de soumission" >}}
+{{< button-externe href="/" label="formulaire de soumission" >}}
 
 Et si vous voulez juste attendre pour voir les photos, inscrivez-vous pour en être alerté.
 

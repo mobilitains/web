@@ -41,7 +41,7 @@ Cela vous parle ?  La participation est facile.  Et même sans participer, vous 
 
 La prochaine assemblée générale des Mobilitains aura lieu jeudi le 10 novembre à 18h30, le lieu restant à préciser. Afin de rester au courant du lieu et de l'ordre du jour, vous pouvez vous inscrire dès à présent sans obligation.
 
-{{< button-externe href="/tb/mlp/assemblee-generale-2022/" label="Assemblée Générale" >}}
+{{< button-externe href="/" label="Assemblée Générale" >}}
 
 C’est votre implication qui nous donne le pouvoir de continuer.  Nous vous en remercions chaleureusement.
 

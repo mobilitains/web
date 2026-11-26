@@ -77,6 +77,8 @@ SKIP = {
 PETITION_HERO = "asso_tn/traffic-1600.jpg"
 
 # Old URLs outside the exported objects (see the plan's URL table).
+# /mobilito/, /auth/, /captcha/ and the /l/ account pages are not here: the
+# Worker proxies them to Django (worker/index.js).
 EXACT_REDIRECTS = [
     ("/l/mentions-legales", "/mentions-legales/"),
     ("/ml/inscrire", "/lettres/inscription/"),
@@ -84,12 +86,10 @@ EXACT_REDIRECTS = [
     ("/l/jobs", "/"),
     ("/l/crowdfunding-2021", "/"),
     ("/l/nous-contacter", "/"),
-    ("/l/preferences/", "/"),
     ("/index2", "/"),
     ("/donation/", "/"),
     ("/photo/", "/"),
     ("/observatoire/", "/velopolitain/"),
-    ("/auth/", "/"),
     ("/d/", "/"),
     ("/presse/admin/", "/"),
     ("/tb/e/", "/lettres/"),
@@ -109,13 +109,24 @@ SPLAT_REDIRECTS = [
     ("/donation/*", "/"),
     ("/photo/*", "/"),
     ("/presse/admin/*", "/"),
-    ("/auth/*", "/"),
     ("/d/*", "/"),
-    ("/l/edit-username/*", "/"),
     # Anything else under the old TopicBlog app (/tb/mlp/, /tb/panel/,
     # /tb/la/, unknown slugs): the plan sends these to the home page.
     ("/tb/*", "/"),
 ]
+
+
+def fixed_redirect(path: str) -> str | None:
+    """Where EXACT_REDIRECTS or SPLAT_REDIRECTS send an old path, if anywhere."""
+    for old, new in EXACT_REDIRECTS:
+        if path in (old, old.rstrip("/")):
+            return new
+    for old, new in SPLAT_REDIRECTS:
+        prefix = old.removesuffix("*")
+        if path.startswith(prefix):
+            return new.replace(":splat", path[len(prefix) :])
+    return None
+
 
 SITE_HOSTS = {"www.mobilitains.fr", "mobilitains.fr"}
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
@@ -364,7 +375,13 @@ class Exporter:
             new = self.url_map.get(path)
             if new is None and not path.endswith("/"):
                 new = self.url_map.get(path + "/")
-            if new is None:
+            if new is None and (new := fixed_redirect(path)) is not None:
+                self.report.add(
+                    "Links to dropped old pages (pointed at their redirect)",
+                    where,
+                    f"{url} → {new}",
+                )
+            elif new is None:
                 self.report.add(
                     "Absolute links to unmapped old URLs (left to _redirects)",
                     where,

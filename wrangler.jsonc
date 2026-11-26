@@ -1,0 +1,36 @@
+// Cloudflare Workers static assets: the Hugo output in public/, with a
+// small Worker (worker/index.js) that proxies Mobilito to the old Django
+// server.  Deploying needs Jeff's go-ahead and credentials; see
+// docs/deploy.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mobilitains-web",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "public",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    // Keep in step with PROXIED in worker/index.js.
+    "run_worker_first": [
+      "/mobilito",
+      "/mobilito/*",
+      "/auth",
+      "/auth/*",
+      "/captcha",
+      "/captcha/*",
+      "/l/edit-username",
+      "/l/edit-username/*",
+      "/l/preferences",
+      "/l/preferences/*"
+    ]
+  },
+  // PROXY_SECRET is a Wrangler secret (`npx wrangler secret put
+  // PROXY_SECRET`), not a var: the origin refuses requests without it.
+  "vars": {
+    // The Django server under a hostname of its own (docs/deploy.md).
+    "DJANGO_ORIGIN": "https://django.mobilitains.fr"
+  },
+  "observability": { "enabled": true }
+}

@@ -85,10 +85,8 @@ def test_front_matter_prunes_empty():
 
 
 def test_unmapped_site_link_keeps_exact_path(ex):
-    out = ex.convert(
-        "t", "[[externe:q]]((https://www.mobilitains.fr/questionnaire/commune/3))"
-    )
-    assert out == "[q](/questionnaire/commune/3)"
+    out = ex.convert("t", "[[externe:q]]((https://www.mobilitains.fr/l/inconnu/3))")
+    assert out == "[q](/l/inconnu/3)"
 
 
 def test_shortcode_arg_uses_raw_string_when_needed():
@@ -118,3 +116,10 @@ def test_redirects_refuse_conflicts(ex):
     ex.url_map["/l/mentions-legales/"] = "/ailleurs/"
     with pytest.raises(RuntimeError):
         ex.redirects()
+
+
+def test_link_to_dropped_page_points_at_its_redirect(ex):
+    out = ex.convert("t", "[AG](https://www.mobilitains.fr/tb/mlp/ag-2022/)")
+    assert out == "[AG](/)"
+    out = ex.convert("t", "[s](https://www.mobilitains.fr/ml/inscrire)")
+    assert out == "[s](/lettres/inscription/)"

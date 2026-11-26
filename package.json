@@ -1,0 +1,11 @@
+{
+  "name": "mobilitains-web",
+  "private": true,
+  "description": "Deploy tooling for the Mobilitains site (Cloudflare Workers static assets).",
+  "scripts": {
+    "test": "node --test worker/*.test.js"
+  },
+  "devDependencies": {
+    "wrangler": "4.168.0"
+  }
+}

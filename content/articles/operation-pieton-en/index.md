@@ -28,9 +28,9 @@ We are (almost) all pedestrians on a daily basis, whether we walk long distances
 Operation Pedestrian is a Nantes-based photo competition open to all.  Whether you are professional or amateur, young or old or somewhere in between, armed with your telephone, with an SLR, or something more, this is a chance to express yourself and to make a difference.  And, hey, maybe you'll be able to say that your photos were exhibited at a reception in France!
 
 
-The [rules](/articles/operation-pieton-participer/) are simple, the [upload form](/photo/upload/) awaits your favourite pictures.  The rules are in French but, really briefly, they just say that you didn't break any laws taking the pictures you submit, that you have the legal right to do so, and that we have the (non-exclusive) right to display them for the next three years.  Otherwise, you maintain all rights to your images.
+The [rules](/articles/operation-pieton-participer/) are simple, the [upload form](/) awaits your favourite pictures.  The rules are in French but, really briefly, they just say that you didn't break any laws taking the pictures you submit, that you have the legal right to do so, and that we have the (non-exclusive) right to display them for the next three years.  Otherwise, you maintain all rights to your images.
 
-{{< button-externe href="/photo/upload/" label="Upload" >}}
+{{< button-externe href="/" label="Upload" >}}
 
 We have several categories to encourage you:
 

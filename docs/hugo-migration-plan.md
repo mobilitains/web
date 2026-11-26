@@ -132,7 +132,7 @@ for answers; it is imported as a survey (see below).
 
 | Feature | Django app | Phase 1 |
 |---|---|---|
-| Mobilito | `mobilito` | Separate application.  `/mobilito/*` keeps working via the Worker (see "Cutover"). |
+| Mobilito | `mobilito` | Separate application.  `/mobilito/*` keeps working via the Worker (see "Cutover"), with the login and account pages it needs (`/auth/*`, `/captcha/*`, two `/l/` pages). |
 | Mailing-list signup, unsubscribe, preferences | `mailing_list` | Brevo forms and preference centre. |
 | Newsletter & press-release sending, tracking | `topicblog`, SES | Brevo. |
 | Donations | `stripe_app` | Dropped for now. |
@@ -142,7 +142,7 @@ for answers; it is imported as a survey (see below).
 | Photo contest | `photo` | Dropped. |
 | Click & collect | `clickcollect` | Dropped (already unrouted). |
 | Press mentions | `press` | Static data. |
-| Accounts, dashboard, admin, captcha, SES webhook | various | Dropped. |
+| Accounts, dashboard, admin, captcha, SES webhook | various | Dropped, except the login, captcha and account pages Mobilito needs, proxied until it moves. |
 | Request logging | `utm` | Replaced by Cloudflare Web Analytics. |
 | Unrouted / dev-only apps | `velopolitain_observatoire`, `open_graph`, `gom_jabbar`, `legal`, `observatoire`, `grand_nantes`, `communications` | Dropped. |
 | Editing UI | `topicblog` admin | Replaced by editing markdown in git. |
@@ -195,7 +195,8 @@ than being served at full size.
 | `/presse/` | `/presse/` |
 | `/ml/inscrire`, `/ml/newsletters-signup`, `/ml/unsub/...`, `/ml/manage/...` | Brevo signup / preference page, or a local `/lettres/inscription/` page embedding the Brevo form |
 | `/observatoire/*` | `/velopolitain/` |
-| `/donation/*`, `/photo/*`, `/l/jobs`, `/l/crowdfunding-2021`, `/l/nous-contacter`, `/index2`, `/tb/mlp/*`, `/tb/panel/*`, `/presse/admin/*`, `/auth/*`, `/d/*` | `/` |
+| `/donation/*`, `/photo/*`, `/l/jobs`, `/l/crowdfunding-2021`, `/l/nous-contacter`, `/index2`, `/tb/mlp/*`, `/tb/panel/*`, `/presse/admin/*`, `/d/*` | `/` |
+| `/mobilito/*`, `/auth/*`, `/captcha/*`, `/l/edit-username/*`, `/l/preferences/` | proxied to Django by the Worker (not redirected): Mobilito's recording views need login |
 
 Workers static assets read `_redirects` (up to 2,000 static + 100 dynamic rules).  Survey
 redirects are the largest block: as built, about 1,480 rules, because answer URLs exist for
@@ -463,14 +464,16 @@ button to it); `/ml/*` redirects as above.
 ## Cutover
 
 1. Mobilito: until the new app is live, the Worker serves static assets and proxies
-   `/mobilito/*` to the Django origin (`run_worker_first: ["/mobilito/*"]` plus a few lines
-   of fetch-forwarding).  Mobilito traffic is real (~10k `ajax/create-event` calls a year),
-   so this must not break.
+   `/mobilito/*` to the Django origin, together with the login pages Mobilito's recording
+   views require (`/auth/*`, `/captcha/*`) and two account pages it links to
+   (`run_worker_first` in `wrangler.jsonc`, forwarding in `worker/index.js`).  Mobilito
+   traffic is real (~10k `ajax/create-event` calls a year), so this must not break.
+   `docs/deploy.md` lists what the Django side needs.
 2. Brevo set up and contacts imported, so signup forms on the new site work on day one.
 3. Content freeze on Django admin; final export run; commit.
 4. Deploy to a preview hostname; run the checks below.
 5. Switch `www.mobilitains.fr` (and the bare domain) to the Worker.  Keep Django running,
-   unexposed except for `/mobilito/*`, for a few weeks as a fallback.
+   unexposed except for the proxied paths, for a few weeks as a fallback.
 6. After the fallback window and once Mobilito has moved: archive a final DB dump, shut down
    Django, Stripe and SES webhooks, Celery.
 
@@ -507,6 +510,11 @@ button to it); `/ml/*` redirects as above.
 10. Verification scripts and fixes. *(medium)*
 11. Cutover and decommission. *(small, careful)*
 
+Status (2026-11-26): 1 (bar the placeholder deploy), 2, 4–8 and 10 are done on the `hugo-migration-plan` branch, apart
+from the deploy-dependent parts (a preview Worker, CI deploys, checks against the preview);
+`docs/deploy.md` is the runbook for those and for 11.  9 waits for Brevo.  3 was done by hand
+(`.legacy/`, see `prompt.md`).
+
 ## Open questions
 
 None blocking phase 1.  Brevo setup (decision 8) is the only external dependency.
@@ -532,7 +540,8 @@ Not to be fixed in phase 1, but recorded so nothing is forgotten:
 - Home page lead story (`ligne-johanna-rolland-pour-plus-de-mobilite`, 2022).
 - `mentions-legales`: ported verbatim in phase 1.  Stale: "Transport Nantes", cookies and
   login that no longer exist, `legal@transport-nantes.com`, GPL link to `tn_web`, typos
-  ("visitezf", "coookie"); needs the analytics notice.  The volunteer's home address the old
+  ("visitezf", "coookie"); its "Cookies" section still says cookies measure the
+  experience, contradicting the new analytics notice.  The volunteer's home address the old
   page published was removed (Jeff, 2026-11-26), so the page has no postal address, which
   mentions légales normally require.
 - `operation-pieton-en` links to `/donation/` (redirected to the home page).
@@ -550,6 +559,15 @@ Not to be fixed in phase 1, but recorded so nothing is forgotten:
   footer's contact line (`jevousaide@`) and donation appeal were dropped.
 - `municipales-2026` still asks lists to send answers to `contact@mobilitains.fr`, though
   the election is past.
+- `regionales-2021`: Stéphanie Modde is lead candidate for "Écologistes & solidaires" in
+  both Bourgogne-Franche-Comté and Bretagne; the Bretagne entry looks wrong in the DB.
+- Links in content to dropped pages (`/donation/`, `/photo/upload/`, `/tb/mlp/...`) now
+  point at their redirect target, usually the home page (listed in the exporter report).
+  Their labels mislead: four Opération piéton pages have a "formulaire de soumission" /
+  "Upload" button, and `revers-pour-la-mobilite-ligerienne-ile-de-nantes` an "Assemblée
+  Générale" button, that lead to the home page.
+- `mentions-legales` has a new "Mesure d'audience" paragraph (Cloudflare Web Analytics, no
+  cookies); the rest of the page still describes cookies and logins of the old site.
 - New page titles with no old equivalent: "Pétitions (archives)" (the new `/petitions/`
   list, which the old site did not have) and "Revue de presse" (`/presse/`, untitled before).
 - `/tb/*` URLs not otherwise mapped (unknown slugs, `/tb/la/`, `/tb/mlp/`, `/tb/panel/`)

@@ -27,9 +27,9 @@ Les Mobilitains lancent un concours photo citoyen sur le thème de l'expérience
 
 Que vous soyez amateur ou professionnel, accompagné de votre smartphone ou votre reflex, l'opération piéton est gratuite et faite pour vous.
 
-Les [règles de participation](/articles/operation-pieton-participer/) sont simples, le [formulaire de soumission](/photo/upload/) n'attend que vous.
+Les [règles de participation](/articles/operation-pieton-participer/) sont simples, le [formulaire de soumission](/) n'attend que vous.
 
-{{< button-externe href="/photo/upload/" label="formulaire de soumission" >}}
+{{< button-externe href="/" label="formulaire de soumission" >}}
 
 Et puis, nous avons plusieurs catégories pour tous les goûts !
 

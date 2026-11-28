@@ -1,38 +1,30 @@
-{{- /* One list's answer to one question (old surveys/survey.html, response view). */ -}}
-{{- $d := partial "questionnaires/lookup.html" . }}
-{{- $s := $d.s }}{{ $q := $d.q }}{{ $c := $d.c }}{{ $r := $d.r }}
-{{- partial "questionnaires/heading.html" (dict "s" $s "page" .) }}
-<p>
-  <a href="{{ (site.GetPage (printf "/questionnaires/%s/%s" $s.slug $c.id)).RelPermalink }}#{{ $r.id }}">{{ $c.name }}</a>
-  › {{ $r.list_name }}{{ with $r.lead_candidate }} (<i>{{ . }}</i>){{ end }}
-</p>
-<h2 class="p-3" style="background-color: var(--mobilitains-gris);">Question&nbsp;: {{ $q.title }}</h2>
-<h3 class="p-3">La réponse de {{ $r.lead_candidate }} ({{ $r.list_name }})&nbsp;:</h3>
-<div class="p-3">
-  {{- with index ($r.answers | default dict) $q.id }}
-  {{- partial "questionnaires/text.html" (dict "s" $s "page" $ "text" .) }}
-  {{- else }}
-  <p>La liste n'a pas répondu à cette question.</p>
-  {{- end }}
+{{- /*
+One responder's answer to one question, with its share link
+(/questionnaires/r/..., served by the Worker; see the plan's "Candidate
+surveys as data").  Closed behind a reveal arrow on the survey page
+(.open false), shown as is on the responder page (.open true).
+Responder ids are unique only within a constituency, hence the id.
+*/ -}}
+{{- $s := .s }}{{ $q := .q }}{{ $c := .c }}{{ $r := .r }}
+{{- $id := printf "r-%s--%s--%s" $c.id $r.id $q.id }}
+{{- $share := printf "/questionnaires/r/%s/%s/%s/%s/" $s.slug $c.id $r.id $q.id }}
+{{- $shareAbs := $share | absURL }}
+{{- $a := index ($r.answers | default dict) $q.id }}
+{{- $body := "" }}
+{{- with $a }}{{ $body = partial "questionnaires/text.html" (dict "s" $s "page" $.page "text" .) }}
+{{- else }}{{ $body = "<p class=\"text-muted\">La liste n'a pas répondu à cette question.</p>" | safeHTML }}{{ end }}
+{{- $rp := site.GetPage (printf "/questionnaires/%s/%s/%s" $s.slug $c.id $r.id) }}
+{{- if .open }}
+<div class="survey-answer-open" id="{{ $id }}">
+  {{ $body }}
+  {{- partial "questionnaires/answer-actions.html" (dict "share" $share "shareAbs" $shareAbs "responder" false) }}
 </div>
-<h3 class="p-3">La question</h3>
-<div class="p-3" style="color: var(--body-text-muted);">{{ partial "questionnaires/md.html" (dict "page" . "text" $q.text) }}</div>
-<div class="my-3">{{ partial "share-buttons.html" . }}</div>
-<div class="row">
-  <div class="col-md-6">
-    <h4 style="font-size:1.1em;">Les autres questions</h4>
-    <ul>
-      {{- range $s.questions }}{{ if ne .id $q.id }}
-      <li><a href="{{ (site.GetPage (printf "/questionnaires/%s/%s/%s/%s" $s.slug $c.id $r.id .id)).RelPermalink }}">{{ .number }}. {{ .title }}</a></li>
-      {{- end }}{{ end }}
-    </ul>
+{{- else }}
+<details class="survey-answer" id="{{ $id }}" data-share="{{ $share }}">
+  <summary>{{ $r.list_name }}{{ with $r.lead_candidate }} (<i>{{ . }}</i>){{ end }}{{ if not $a }} <span class="text-muted small">— pas de réponse</span>{{ end }}</summary>
+  <div class="survey-answer-body">
+    {{ $body }}
+    {{- partial "questionnaires/answer-actions.html" (dict "share" $share "shareAbs" $shareAbs "responder" $rp.RelPermalink) }}
   </div>
-  <div class="col-md-6">
-    <h4 style="font-size:1.1em;">Les autres listes ({{ $c.name }})</h4>
-    <ul>
-      {{- range where $s.responders "constituency" $c.id }}{{ if ne .id $r.id }}
-      <li><a href="{{ (site.GetPage (printf "/questionnaires/%s/%s/%s/%s" $s.slug $c.id .id $q.id)).RelPermalink }}">{{ .list_name }}</a></li>
-      {{- end }}{{ end }}
-    </ul>
-  </div>
-</div>
+</details>
+{{- end }}

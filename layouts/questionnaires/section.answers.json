@@ -1,0 +1,29 @@
+{{- /*
+What the Worker needs to serve a share link
+/questionnaires/r/<survey>/<constituency>/<responder>/<question>/ from
+this survey page: its title and social card.  Keyed
+"<constituency>/<responder>/<question>", every pair, answered or not.
+*/ -}}
+{{- $s := index hugo.Data.surveys .Params.survey -}}
+{{- $nbsp := "\u00a0" -}}
+{{- $out := dict -}}
+{{- range $r := $s.responders -}}
+  {{- range $q := $s.questions -}}
+    {{- $a := index ($r.answers | default dict) $q.id | default "" -}}
+    {{- $desc := "La liste n'a pas répondu à cette question." -}}
+    {{- if $a -}}
+      {{- if eq $s.answers_format "markdown" -}}
+        {{- $desc = $.RenderString $a | plainify | htmlUnescape | replaceRE `\s+` " " | truncate 200 | htmlUnescape -}}
+      {{- else -}}
+        {{- /* truncate returns HTML; the Worker escapes on output. */ -}}
+        {{- $desc = $a | replaceRE `\s+` " " | truncate 200 | htmlUnescape -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $out = merge $out (dict (printf "%s/%s/%s" $r.constituency $r.id $q.id) (dict
+      "title" (printf "%s%s: %s" $r.list_name $nbsp $q.title)
+      "og_title" (printf "%s%s: %s" $q.title $nbsp $r.list_name)
+      "description" $desc
+    )) -}}
+  {{- end -}}
+{{- end -}}
+{{- $out | jsonify -}}

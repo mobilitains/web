@@ -1,8 +1,7 @@
 {{ define "main" }}
 <div class="container pt-5 pb-3">
   {{- $view := .Params.view }}
-  {{- if eq $view "question" }}{{ partial "questionnaires/question.html" . }}
-  {{- else if eq $view "answer" }}{{ partial "questionnaires/answer.html" . }}
+  {{- if eq $view "responder" }}{{ partial "questionnaires/responder.html" . }}
   {{- else }}{{ errorf "%s: unknown survey view %q" .RelPermalink $view }}{{ end }}
   {{- partial "questionnaires/footer.html" . }}
 </div>

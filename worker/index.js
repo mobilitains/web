@@ -2,8 +2,11 @@
 // assets).  It only runs for the paths listed in wrangler.jsonc
 // run_worker_first: the Mobilito app and the account pages it needs
 // stay on the old Django server until Mobilito has moved, and are
-// proxied there.  Everything else is a static asset, with _redirects
+// proxied there; survey share links get their own social card
+// (surveys.js).  Everything else is a static asset, with _redirects
 // and _headers applied by Cloudflare.
+
+import { SHARE_PREFIX, share } from "./surveys.js";
 
 // Keep in step with assets.run_worker_first in wrangler.jsonc.
 export const PROXIED = [
@@ -67,6 +70,7 @@ export async function proxy(request, env) {
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
+    if (pathname.startsWith(SHARE_PREFIX)) return share(request, env);
     if (isProxied(pathname)) {
       if (!env.DJANGO_ORIGIN) {
         return new Response("DJANGO_ORIGIN is not configured", { status: 503 });

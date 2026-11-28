@@ -9,10 +9,13 @@
   Referrer-Policy: strict-origin-when-cross-origin
 
 # Fingerprinted by Hugo: the content hash is in the file name.  Every
-# WebP is a Hugo-processed image (_hu_ names); CSS goes through
-# resources.Fingerprint.  Never put WebP or CSS in static/ or publish
-# an unprocessed one: browsers would keep a stale copy for a year.
+# WebP is a Hugo-processed image (_hu_ names); CSS and JS go through
+# resources.Fingerprint.  Never put WebP, CSS or JS in static/ or
+# publish an unprocessed one: browsers would keep a stale copy for a year.
 /css/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/js/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 /*.webp

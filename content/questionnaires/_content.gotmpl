@@ -1,10 +1,21 @@
 {{- /*
 Pages for the candidate surveys in data/surveys/ (see the plan's
-"Candidate surveys as data").  Pages carry only ids; layouts look the
-data up, so a survey's text lives in one place.
+"Candidate surveys as data"): one per survey and one per responder.
+Answers have no pages: their share links (/questionnaires/r/...) are
+served by the Worker from the survey page, using its answers.json.
+Pages carry only ids; layouts look the data up, so a survey's text
+lives in one place.
 */ -}}
-{{- $nbsp := " " }}
+{{- $nbsp := "\u00a0" }}
 {{- range $slug, $s := hugo.Data.surveys }}
+  {{- /* /questionnaires/r/ is the share-link prefix the Worker owns. */}}
+  {{- if eq $slug "r" }}{{ errorf "data/surveys/r.yaml: survey slug %q is reserved" $slug }}{{ end }}
+  {{- /* Share links are built from these ids, and the Worker accepts only
+  slugs; no "--", which separates them in answer anchors. */}}
+  {{- $slugRE := `^[a-z0-9]+(-[a-z0-9]+)*$` }}
+  {{- range $id := slice $slug | append (apply ($s.constituencies | default slice) "index" "." "id") | append (apply ($s.responders | default slice) "index" "." "id") | append (apply ($s.questions | default slice) "index" "." "id") }}
+    {{- if not (findRE $slugRE $id) }}{{ errorf "data/surveys/%s.yaml: id %q is not a slug (a-z, 0-9, -)" $slug $id }}{{ end }}
+  {{- end }}
   {{- $date := dict "date" (time.AsTime $s.election_date) }}
   {{- $social := $s.image | default "" }}
   {{- $.AddPage (dict
@@ -12,43 +23,21 @@ data up, so a survey's text lives in one place.
     "path" $slug
     "title" $s.title
     "dates" $date
+    "outputs" (cond (gt (len ($s.responders | default slice)) 0) (slice "html" "answers") (slice "html"))
     "params" (dict "view" "survey" "survey" $slug "social_asset" $social
       "og" (dict "title" $s.title "description_md" ($s.description | default "")))
   ) }}
-  {{- if $s.responders }}
-    {{- range $q := $s.questions }}
-      {{- $.AddPage (dict
-        "kind" "page"
-        "path" (printf "%s/q/%s" $slug $q.id)
-        "title" (printf "%s%s: %s" $s.title $nbsp $q.title)
-        "dates" $date
-        "params" (dict "view" "question" "survey" $slug "question" $q.id "social_asset" $social
-          "og" (dict "title" (printf "Question %s%s: %s" $q.number $nbsp $q.title) "description_md" ($q.text | default "")))
-      ) }}
-    {{- end }}
-  {{- end }}
-  {{- range $c := $s.constituencies }}
-    {{- $.AddPage (dict
-      "kind" "section"
-      "path" (printf "%s/%s" $slug $c.id)
-      "title" (printf "%s — %s" $s.title $c.name)
-      "dates" $date
-      "params" (dict "view" "constituency" "survey" $slug "constituency" $c.id "social_asset" $social
-        "og" (dict "title" (printf "%s — %s" $s.title $c.name) "description" (printf "Les réponses des listes et candidats%s: %s." $nbsp $c.name)))
-    ) }}
-  {{- end }}
   {{- range $r := $s.responders }}
-    {{- range $q := $s.questions }}
-      {{- $answer := index ($r.answers | default dict) $q.id }}
-      {{- $desc := cond (gt (len ($answer | default "")) 0) ($answer | default "" | truncate 200) "La liste n'a pas répondu à cette question." }}
-      {{- $.AddPage (dict
-        "kind" "page"
-        "path" (printf "%s/%s/%s/%s" $slug $r.constituency $r.id $q.id)
-        "title" (printf "%s%s: %s" $r.list_name $nbsp $q.title)
-        "dates" $date
-        "params" (dict "view" "answer" "survey" $slug "constituency" $r.constituency "responder" $r.id "question" $q.id "social_asset" $social
-          "og" (dict "title" (printf "%s%s: %s" $q.title $nbsp $r.list_name) "description" $desc))
-      ) }}
-    {{- end }}
+    {{- $c := index (where $s.constituencies "id" $r.constituency) 0 }}
+    {{- $.AddPage (dict
+      "kind" "page"
+      "path" (printf "%s/%s/%s" $slug $r.constituency $r.id)
+      "title" (printf "%s — %s" $r.list_name $s.title)
+      "dates" $date
+      "params" (dict "view" "responder" "survey" $slug "constituency" $r.constituency "responder" $r.id "social_asset" $social
+        "og" (dict
+          "title" (printf "Les réponses de %s — %s" $r.list_name $s.title)
+          "description" (printf "%s%s: les réponses de %s au questionnaire des Mobilitains." $c.name $nbsp $r.list_name)))
+    ) }}
   {{- end }}
 {{- end }}

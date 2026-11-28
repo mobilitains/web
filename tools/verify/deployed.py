@@ -1,12 +1,14 @@
 """What the deployed site would answer for a path, worked out offline.
 
 Mirrors Cloudflare Workers static assets as configured in wrangler.jsonc:
-paths that run the Worker first (assets.run_worker_first), then
-_redirects (top-most rule wins; one splat), then assets with
-auto-trailing-slash HTML handling.  Matching is case-sensitive, as
-`wrangler dev` showed.
+paths that run the Worker first (assets.run_worker_first: survey share
+links, worker/surveys.js, are resolved against the survey's
+answers.json; the rest is proxied), then _redirects (top-most rule wins;
+one splat), then assets with auto-trailing-slash HTML handling.
+Matching is case-sensitive, as `wrangler dev` showed.
 """
 
+import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -32,6 +34,14 @@ def worker_first() -> list[str]:
     block = src[src.index('"run_worker_first"') :]
     block = block[block.index("[") : block.index("]")]
     return re.findall(r'"(/[^"]*)"', block)
+
+
+# worker/surveys.js SHARE_PREFIX, ID and SHARE (test_deployed.py checks).
+SHARE_PREFIX = "/questionnaires/r/"
+SHARE_ID = "[a-z0-9][a-z0-9-]*"
+SHARE = re.compile(
+    rf"^/questionnaires/r/({SHARE_ID})/({SHARE_ID})/({SHARE_ID})/({SHARE_ID})(/?)$"
+)
 
 
 def pattern_matches(pattern: str, path: str) -> bool:
@@ -76,6 +86,19 @@ class Site:
     def is_proxied(self, path: str) -> bool:
         return any(pattern_matches(p, path) for p in self.worker_first)
 
+    def share(self, path: str) -> tuple[int, str | None]:
+        """(status, redirect target) for a survey share link."""
+        m = SHARE.match(path)
+        if not m:
+            return 404, None
+        if not m[5]:
+            return 301, path + "/"
+        answers = self.public / "questionnaires" / m[1] / "answers.json"
+        if not answers.is_file():
+            return 404, None
+        key = f"{m[2]}/{m[3]}/{m[4]}"
+        return (200, None) if key in json.loads(answers.read_text()) else (404, None)
+
     def asset(self, path: str) -> tuple[int, str | None]:
         """(status, redirect target) for a request served from the assets."""
         rel = unquote(path).lstrip("/")
@@ -95,6 +118,13 @@ class Site:
         chain = []
         path = urlsplit(url).path or "/"
         for _ in range(hops):
+            if path.startswith(SHARE_PREFIX):
+                status, target = self.share(path)
+                if target is None:
+                    return status, path, chain
+                chain.append(f"{status} {target}")
+                path = target
+                continue
             if self.is_proxied(path):
                 return 0, path, chain  # 0: proxied to Django, not checked here
             for rule in self.rules:

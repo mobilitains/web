@@ -682,3 +682,32 @@ span.centered {
         line-height: 30px;
     }
 }
+
+/* Candidate surveys: answers behind reveal arrows (questionnaires.js). */
+.survey-question {
+    font-size: 1.25em;
+    background-color: var(--mobilitains-gris);
+}
+.survey-territory > h4 {
+    font-size: 1.05em;
+    margin-top: 1rem;
+}
+.survey-answer {
+    border-left: 3px solid var(--mobilitains-gris);
+    margin: 0.25rem 0;
+    padding-left: 0.75rem;
+}
+.survey-answer > summary {
+    cursor: pointer;
+    padding: 0.25rem 0;
+}
+.survey-answer[open] > summary {
+    font-weight: 600;
+}
+.survey-answer.is-target,
+.survey-answer:target {
+    border-left-color: var(--body-text);
+}
+.survey-answer-body {
+    padding: 0.25rem 0 0.5rem;
+}

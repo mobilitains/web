@@ -179,8 +179,11 @@ def load(ex) -> None:
                 f"{r['liste']}, question {q['question_number']}",
             )
 
-    # Old URLs (surveys/urls.py) -> new pages.  Until June 2024 (tn_web
-    # 2e016ba) the views used database ids; those URLs are still visited.
+    # Old URLs (surveys/urls.py) -> new pages (plan, "Candidate surveys as
+    # data"): constituencies to the survey page filtered on them,
+    # responders to their page, answers to their share link (served by
+    # the Worker).  Until June 2024 (tn_web 2e016ba) the views used
+    # database ids; those URLs are still visited.
     m = ex.url_map
     m["/questionnaire/"] = "/questionnaires/"
     for d in ex.surveys:
@@ -191,15 +194,18 @@ def load(ex) -> None:
         m[f"/questionnaire/commune/{s['identifier']}"] = base
         m[f"/questionnaire/commune/{s['id']}"] = base
         for c in d["communes"]:
-            cbase = f"{base}{c['new_id']}/"
-            m[f"/questionnaire/liste/{c['identifier']}"] = cbase
-            m[f"/questionnaire/liste/{s['id']}/{c['id']}"] = cbase
+            filtered = f"{base}?territoire={c['new_id']}"
+            m[f"/questionnaire/liste/{c['identifier']}"] = filtered
+            m[f"/questionnaire/liste/{s['id']}/{c['id']}"] = filtered
             for r in c["responders"]:
-                rpage = f"{cbase}#{r['new_id']}"
+                rpage = f"{base}{c['new_id']}/{r['new_id']}/"
                 m[f"/questionnaire/question/{r['identifier']}"] = rpage
                 m[f"/questionnaire/question/{s['id']}/{c['id']}/{r['id']}"] = rpage
                 for q in d["questions"]:
-                    answer = f"{cbase}{r['new_id']}/{q['new_id']}/"
+                    answer = (
+                        f"/questionnaires/r/{s['slug']}/{c['new_id']}/"
+                        f"{r['new_id']}/{q['new_id']}/"
+                    )
                     by_code = f"{r['identifier']}/{q['identifier']}"
                     ids = f"{s['id']}/{c['id']}/{r['id']}/{q['id']}"
                     m[f"/questionnaire/response/{by_code}"] = answer

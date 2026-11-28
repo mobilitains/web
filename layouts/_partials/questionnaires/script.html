@@ -1,0 +1,3 @@
+{{- with resources.Get "js/questionnaires.js" | minify | fingerprint }}
+<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+{{- end }}

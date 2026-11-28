@@ -1,5 +1,13 @@
 {{ define "title" }}Page introuvable - Mobilitains{{ end }}
 {{ define "main" }}
+{{- /* A survey share link without the Worker (hugo server, or an answer
+that no longer exists): go to the answer on the survey page. */}}
+<script>
+(function () {
+  var m = /^\/questionnaires\/r\/([^/]+)\/([^/]+)\/([^/]+)\/([^/]+)\/?$/.exec(location.pathname);
+  if (m) location.replace("/questionnaires/" + m[1] + "/#r-" + m[2] + "--" + m[3] + "--" + m[4]);
+})();
+</script>
 <div class="container-fluid py-5 px-0">
   <div id="404-wrapper" class="d-flex flex-column m-auto col-10 col-md-6">
     <h2 class="d-flex">Oups, cette page est introuvable&nbsp;!</h2>

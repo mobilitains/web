@@ -1,7 +1,7 @@
 // Cloudflare Workers static assets: the Hugo output in public/, with a
 // small Worker (worker/index.js) that proxies Mobilito to the old Django
-// server.  Deploying needs Jeff's go-ahead and credentials; see
-// docs/deploy.md.
+// server and serves survey share links (worker/surveys.js).  Deploying
+// needs Jeff's go-ahead and credentials; see docs/deploy.md.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mobilitains-web",
@@ -12,7 +12,9 @@
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
-    // Keep in step with PROXIED in worker/index.js.
+    // Keep in step with PROXIED in worker/index.js, and SHARE_PREFIX in
+    // worker/surveys.js (the last entry).  Path patterns only, and `*`
+    // only at the end, as documented.
     "run_worker_first": [
       "/mobilito",
       "/mobilito/*",
@@ -23,7 +25,8 @@
       "/l/edit-username",
       "/l/edit-username/*",
       "/l/preferences",
-      "/l/preferences/*"
+      "/l/preferences/*",
+      "/questionnaires/r/*"
     ]
   },
   // PROXY_SECRET is a Wrangler secret (`npx wrangler secret put

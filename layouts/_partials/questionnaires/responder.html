@@ -1,0 +1,33 @@
+{{- /* All of one responder's answers: the survey's questions, each answer shown. */ -}}
+{{- $d := partial "questionnaires/lookup.html" . }}
+{{- $s := $d.s }}{{ $c := $d.c }}{{ $r := $d.r }}
+{{- $page := . }}
+{{- $sp := site.GetPage (printf "/questionnaires/%s" $s.slug) }}
+<div data-survey="{{ $sp.RelPermalink }}">
+<p><a href="{{ $sp.RelPermalink }}">← Retour au questionnaire</a></p>
+{{- partial "questionnaires/heading.html" (dict "s" $s "page" .) }}
+<p><a href="{{ $sp.RelPermalink }}?territoire={{ $c.id }}">{{ $c.name }}</a></p>
+<h2 class="p-3" style="background-color: var(--mobilitains-gris);">{{ $r.list_name }}{{ with $r.lead_candidate }} (<i>{{ . }}</i>){{ end }}</h2>
+{{- partial "questionnaires/responder-links.html" $r }}
+{{- if not $r.answers }}
+<p>La liste n'a pas répondu à ce questionnaire.</p>
+{{- else }}
+{{- $sections := $s.sections | default (slice (dict "id" "")) }}
+{{- range $sec := $sections }}
+  {{- with $sec.title }}<h2 class="pt-4">{{ . }}</h2>{{ end }}
+  {{- range $q := $s.questions }}
+    {{- if eq ($q.section | default "") $sec.id }}
+    <div class="pt-3 pb-2" id="{{ $q.id }}">
+      <h3 class="survey-question p-3"><a href="{{ $sp.RelPermalink }}#{{ $q.id }}">{{ $q.number }}.</a> {{ $q.title }}</h3>
+      <div class="px-3" style="color: var(--body-text-muted);">{{ partial "questionnaires/md.html" (dict "page" $page "text" $q.text) }}</div>
+      <div class="px-3">
+      {{- partial "questionnaires/answer.html" (dict "s" $s "q" $q "c" $c "r" $r "page" $page "open" true) }}
+      </div>
+    </div>
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- end }}
+<div class="my-3">{{ partial "share-buttons.html" . }}</div>
+</div>
+{{- partial "questionnaires/script.html" . }}

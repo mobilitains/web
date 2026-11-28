@@ -18,6 +18,14 @@ disableKinds = ["taxonomy", "term", "rss"]
 [cascade.build]
 publishResources = false
 
+# Survey pages with responders also publish answers.json: the titles and
+# social cards the Worker serves for per-answer share links.
+[outputFormats.answers]
+mediaType = "application/json"
+baseName = "answers"
+isPlainText = true
+notAlternative = true
+
 [languages.fr]
 label = "Français"
 

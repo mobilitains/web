@@ -1,8 +1,28 @@
+{{- /*
+A survey: its questions, each with every responder's answer behind a
+reveal arrow, grouped by territory (plan, "Candidate surveys as data").
+assets/js/questionnaires.js opens the answer a link points at and keeps
+the address bar on the last one opened.
+*/ -}}
 {{- $d := partial "questionnaires/lookup.html" . }}
 {{- $s := $d.s }}
+{{- $page := . }}
+<div data-survey="{{ .RelPermalink }}">
 {{- partial "questionnaires/heading.html" (dict "s" $s "page" .) }}
 <div class="text-info">{{ partial "questionnaires/md.html" (dict "page" . "text" $s.description) }}</div>
-{{- $page := . }}
+{{- if $s.responders }}
+<div class="survey-tools my-3" data-js-only hidden>
+  <label for="survey-territoire" class="mr-2">Territoire&nbsp;:</label>
+  <select id="survey-territoire" class="custom-select custom-select-sm w-auto mr-3">
+    <option value="">Tous les territoires</option>
+    {{- range $c := $s.constituencies }}{{ if where $s.responders "constituency" $c.id }}
+    <option value="{{ $c.id }}">{{ $c.name }}</option>
+    {{- end }}{{ end }}
+  </select>
+  <button type="button" class="btn btn-link btn-sm" data-survey-all="open">Tout déplier</button>
+  <button type="button" class="btn btn-link btn-sm" data-survey-all="close">Tout replier</button>
+</div>
+{{- end }}
 {{- $sections := $s.sections | default (slice (dict "id" "")) }}
 {{- range $sec := $sections }}
   {{- with $sec.title }}<h2 class="pt-4">{{ . }}</h2>{{ end }}
@@ -10,25 +30,25 @@
   {{- range $q := $s.questions }}
     {{- if eq ($q.section | default "") $sec.id }}
     <div class="pt-3 pb-2" id="{{ $q.id }}">
-      <p><b>
-        {{- if $s.responders }}<a href="{{ (site.GetPage (printf "/questionnaires/%s/q/%s" $s.slug $q.id)).RelPermalink }}">{{ end -}}
-        {{ $q.number }}.  {{ $q.title }}
-        {{- if $s.responders }}</a>{{ end -}}
-      </b></p>
+      {{- if $s.responders }}
+      <h3 class="survey-question p-3"><a href="#{{ $q.id }}">{{ $q.number }}.</a> {{ $q.title }}</h3>
+      {{- else }}
+      <p><b>{{ $q.number }}.  {{ $q.title }}</b></p>
+      {{- end }}
       {{ partial "questionnaires/md.html" (dict "page" $page "text" $q.text) }}
+      {{- range $c := $s.constituencies }}
+        {{- with where $s.responders "constituency" $c.id }}
+        <div class="survey-territory" data-territoire="{{ $c.id }}">
+          <h4>{{ $c.name }}</h4>
+          {{- range $r := . }}
+          {{- partial "questionnaires/answer.html" (dict "s" $s "q" $q "c" $c "r" $r "page" $page "open" false) }}
+          {{- end }}
+        </div>
+        {{- end }}
+      {{- end }}
     </div>
     {{- end }}
   {{- end }}
 {{- end }}
-{{- with $s.constituencies }}
-<h2 class="pt-4">Les réponses</h2>
-<p>Choisissez un territoire&nbsp;:</p>
-<ul>
-  {{- range $c := . }}
-  {{- $rs := where $s.responders "constituency" $c.id }}
-  {{- $answered := 0 }}{{ range $rs }}{{ if .answers }}{{ $answered = add $answered 1 }}{{ end }}{{ end }}
-  <li><a href="{{ (site.GetPage (printf "/questionnaires/%s/%s" $s.slug $c.id)).RelPermalink }}">{{ $c.name }}</a>
-    <span class="text-muted small">({{ len $rs }} {{ cond (gt (len $rs) 1) "listes" "liste" }}, {{ $answered }} {{ cond (gt $answered 1) "ont répondu" "a répondu" }})</span></li>
-  {{- end }}
-</ul>
-{{- end }}
+</div>
+{{- partial "questionnaires/script.html" . }}

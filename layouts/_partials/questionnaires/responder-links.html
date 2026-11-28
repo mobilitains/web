@@ -2,8 +2,8 @@
 {{- $l := .links | default dict }}
 {{- $items := slice }}
 {{- with $l.web }}{{ $items = $items | append (dict "url" . "label" "Site web") }}{{ end }}
-{{- with $l.twitter_list }}{{ $items = $items | append (dict "url" (cond (hasPrefix . "http") . (printf "https://twitter.com/%s" .)) "label" (printf "Twitter (liste) : @%s" .)) }}{{ end }}
-{{- with $l.twitter_candidate }}{{ $items = $items | append (dict "url" (cond (hasPrefix . "http") . (printf "https://twitter.com/%s" .)) "label" (printf "Twitter (candidat) : @%s" .)) }}{{ end }}
+{{- with $l.twitter_list }}{{ $items = $items | append (dict "url" (cond (hasPrefix . "http") . (printf "https://twitter.com/%s" .)) "label" (printf "X/Twitter (liste) : @%s" .)) }}{{ end }}
+{{- with $l.twitter_candidate }}{{ $items = $items | append (dict "url" (cond (hasPrefix . "http") . (printf "https://twitter.com/%s" .)) "label" (printf "X/Twitter (candidat) : @%s" .)) }}{{ end }}
 {{- with $l.facebook }}{{ $items = $items | append (dict "url" (cond (hasPrefix . "http") . (printf "https://www.facebook.com/%s" .)) "label" "Facebook") }}{{ end }}
 {{- with $items }}
 <p class="small">

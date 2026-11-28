@@ -69,8 +69,6 @@ projects = [
   "velopolitain",
   "ligne-johanna-rolland-pour-plus-de-mobilite",
 ]
-newsletterList = "general-quarterly"
-newsletterTitle = "Inscrivez-vous pour rester informé.e"
 
 [[params.socialLinks]]
 name = "LinkedIn"
@@ -101,6 +99,7 @@ engager = [
 informer = [
   { name = "Vélopolitain", pageRef = "/velopolitain", weight = 10 },
   { name = "La Grande Mobilité", pageRef = "/la-grande-mobilite", weight = 20 },
+  { name = "Qui sommes-nous\u00A0?", pageRef = "/qui-sommes-nous", weight = 30 },
 ]
 echanger = [
   { name = "Mentions légales", pageRef = "/mentions-legales", weight = 10 },

@@ -83,7 +83,7 @@ url = "https://www.instagram.com/mobilitains/"
 [[params.socialLinks]]
 name = "X/Twitter"
 icon = "fab fa-twitter"
-url = "https://twitter.com/mobilitains"
+url = "https://x.com/mobilitains"
 [[params.socialLinks]]
 name = "Facebook"
 icon = "fab fa-facebook"

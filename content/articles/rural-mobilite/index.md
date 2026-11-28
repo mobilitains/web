@@ -26,8 +26,6 @@ Selon une étude, on [estimerait à 59%](https://www.challenges.fr/automobile/ac
 ## Qui dit budget trop élevé, dit plus de déplacement ou tout voiture. 
 Selon la même enquête, 21% des habitants se sentent contraints de dédier une part importante aux transports dans leur budget. Dans le but de contrebalancer cette tendance, imiter le milieu urbain n’est pas recommandé. En effet, pour mieux comprendre la situation, une démarche pratique est utile pour identifier les déplacements et apporter ensuite des solutions qui privilégient l’intermodalité et les aménagements.
 
-{{< cta href="/articles/ville-dynamique-compacte" label="En savoir plus sur le milieu urbain" style="block" >}}
-
 {{< body-image src="body/rural-enjeux-mobilitains-min.png" alt="Une route de campagne" >}}
 
 ## Quelles sont les solutions ? 

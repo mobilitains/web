@@ -27,8 +27,6 @@ Un pas ? peut-être pas, surtout lorsqu’on pense au manque d’information ou 
 
 Des autoroutes pour vélo ? Ce sont des pistes cyclables express qui donnent la possibilité de faire des itinéraires longs et qui sont reliées entre elles. Elles sont larges et surtout dissociées de la voie des voitures. Elles contribuent à la fluidité du trafic routier et ça, certains pays l’ont déjà compris. Si les hollandais les ont mises en place depuis les années 90 avec notamment des ronds-points propres aux cyclistes, d’autres sont en construction comme en Allemagne et au Luxembourg.
 
-{{< cta href="/articles/signaletique-velo-pieton" label="Une autoroute en Alsace" style="block" >}}
-
 {{< body-image src="body/autoroute-velo-mobilitains-min.png" alt="Des cyclistes aux abords de l'autoroute" >}}
 
 ### Des transports partout

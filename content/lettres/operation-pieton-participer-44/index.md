@@ -20,9 +20,9 @@ Bonjour,
 
 Les Mobilitains vous proposent de photographier votre commune sur le thème de l’expérience piétonne. Une exposition se tiendra à la rentrée à Nantes et dans des communes de la Loire-Atlantique.
 
-Ce concours photo citoyen a lieu jusqu'à la fin du mois de juillet de cette année.  Vous pouvez consulter les détails de l'opération piéton et vous inscrire sur [mobilitains.fr](/articles/operation-pieton-44/). Nous sommes à [votre disposition](mailto:photo@mobilitains.fr) pour toute question.
+Ce concours photo citoyen a lieu jusqu'à la fin du mois de juillet de cette année.  Vous pouvez consulter les détails de l'opération piéton et vous inscrire sur mobilitains.fr. Nous sommes à [votre disposition](mailto:photo@mobilitains.fr) pour toute question.
 
-{{< button-externe href="/articles/operation-pieton-44/?utm_source=email&utm_medium=20220630&utm_campaign=operation-pieton&utm_term=&utm_content=CTA" label="l'opération photo" >}}
+{{< button-externe href="/?utm_source=email&utm_medium=20220630&utm_campaign=operation-pieton&utm_term=&utm_content=CTA" label="l'opération photo" >}}
 
 Les Mobilitains, en collaboration avec le bureau des projets des Hauts-Pavés - Saint-Félix et le département de la Loire-Atlantique, vous souhaitent une bonne journée.
 

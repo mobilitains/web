@@ -26,4 +26,4 @@ Justement la compétition encourage les citoyens à regarder la marche sous une 
 
 A vos photos !
 
-_Pour participer, il suffit de visiter [mobilitains.fr](/articles/operation-pieton/)._
+_Pour participer, il suffit de visiter mobilitains.fr._

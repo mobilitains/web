@@ -91,14 +91,12 @@ url = "https://www.facebook.com/Mobilitains"
 
 [menus]
 main = [
-  { name = "La Petite Mobilité", pageRef = "/la-petite-mobilite", weight = 10 },
   { name = "Vélopolitain", pageRef = "/velopolitain", weight = 20 },
   { name = "La Grande Mobilité", pageRef = "/la-grande-mobilite", weight = 30 },
   { name = "Qui sommes-nous\u00A0?", pageRef = "/qui-sommes-nous", weight = 40 },
 ]
 engager = [
   { name = "Devenir bénévole", pageRef = "/devenir-benevole", weight = 10 },
-  { name = "Devenir ambassadeur", pageRef = "/devenir-ambassadeur", weight = 20 },
 ]
 informer = [
   { name = "Vélopolitain", pageRef = "/velopolitain", weight = 10 },

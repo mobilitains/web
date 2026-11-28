@@ -123,3 +123,30 @@ def test_link_to_dropped_page_points_at_its_redirect(ex):
     assert out == "[AG](/)"
     out = ex.convert("t", "[s](https://www.mobilitains.fr/ml/inscrire)")
     assert out == "[s](/lettres/inscription/)"
+
+
+def test_links_to_dropped_articles(ex):
+    ex.dropped_map = {"/tb/t/operation-pieton/": "/"}
+    out = ex.convert(
+        "t",
+        "[[slug:vu]]((operation-pieton)) [[cta:Go]]((Operation-Pieton))"
+        " [[externe:là]]((https://www.mobilitains.fr/tb/t/operation-pieton/))",
+    )
+    assert out == "vu  [là](/)"
+    assert (
+        len(
+            ex.report.entries[
+                "Links to dropped articles (link or CTA removed, text kept)"
+            ]
+        )
+        == 2
+    )
+    assert ex.report.entries["Links to dropped old pages (pointed at their redirect)"]
+
+
+def test_item_edits_need_their_anchor(ex):
+    body = "# Notre mission\n\ntexte\n"
+    assert ex.edit("t", "qui-sommes-nous", body).startswith("Les Mobilitains agissent")
+    assert ex.edit("t", "autre", body) == body
+    with pytest.raises(RuntimeError):
+        ex.edit("t", "qui-sommes-nous", "rien\n")

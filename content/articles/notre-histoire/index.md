@@ -14,6 +14,6 @@ En 2018 trois cyclistes militants se réunissent pour dresser le bilan, alors ca
 
 L'échelle du problème se manifeste rapidement. Sans aborder les déplacements et aménagements départementaux et régionaux, le Vélopolitain ne serait qu’une réserve urbaine, un zoo pour cyclistes. La plupart des déplacements à l'intérieur de la métropole sont de courtes distances, mais les déplacements pour y arriver sont souvent plus longs.
 
-Les projets se définissent : [la Grande Mobilité](/la-grande-mobilite/) à l'échelle régionale, [la Petite Mobilité](/la-petite-mobilite/) à l'échelle locale.  Le [Vélopolitain](/velopolitain/) a l'échelle de la métropole.
+Les projets se définissent : [la Grande Mobilité](/la-grande-mobilite/) à l'échelle régionale, la Petite Mobilité à l'échelle locale.  Le [Vélopolitain](/velopolitain/) a l'échelle de la métropole.
 
 {{< cta href="/qui-sommes-nous" label="Nous découvrir" style="block" >}}

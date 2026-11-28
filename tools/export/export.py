@@ -61,17 +61,81 @@ DEFAULT_DSN = "host=172.17.0.2 port=5432 dbname=tn user=postgres password=pg"
 
 # Articles linked from the nav and footer live at the site root.
 ROOT_SLUGS = {
-    "la-petite-mobilite",
     "velopolitain",
     "la-grande-mobilite",
     "qui-sommes-nous",
     "devenir-benevole",
-    "devenir-ambassadeur",
 }
 
 # Published objects that are not real content.
 SKIP = {
     ("email", "test-email"): "test object, not real content",
+}
+
+# Articles dropped from the new site (simplification, 2026-11-28: obsolete
+# or off the image the association now projects), with where their old
+# URLs redirect.  Links to them from kept pages are treated like links to
+# other dropped pages: slug links lose the link, CTAs go, absolute links
+# point at the redirect.
+_PONT = "/articles/pont-saint-mihiel-victoire/"
+DROPPED = {
+    "la-petite-mobilite": "/",
+    "devenir-ambassadeur": "/devenir-benevole/",
+    "a-propos-du-velopolitain": "/velopolitain/",
+    "benevolat-membre-ca": "/devenir-benevole/",
+    "benevolat-operation-pieton": "/devenir-benevole/",
+    "benevolat-vision-mobilite": "/devenir-benevole/",
+    "benevole-redaction-relecture": "/devenir-benevole/",
+    "benevole-reseaux-sociaux": "/devenir-benevole/",
+    "climat-mobilite": "/la-grande-mobilite/",
+    "hierarchie-transport": "/la-grande-mobilite/",
+    "ville-dynamique-compacte": "/la-grande-mobilite/",
+    "conflit-pieton-velo-voiture": "/",
+    "espace-public-notre-lieu-de-vie": "/",
+    "partage-espace-public": "/",
+    "signaletique-velo-pieton": "/",
+    "operation-pieton": "/",
+    "operation-pieton-44": "/",
+    "operation-pieton-en": "/",
+    "operation-pieton-participer": "/",
+    "pont-saint-mihiel": _PONT,
+    "pont-saint-mihiel-conflits-dans-la-piste-cyclable": _PONT,
+    "pont-saint-mihiel-les-bouchons-arrivent": _PONT,
+    "pont-saint-mihiel-plus-de-velos-que-de-voitures": _PONT,
+    "pont-saint-mihiel-plus-quun-pont": _PONT,
+    "pont-saint-mihiel-velorution": _PONT,
+    "pont-saint-mihiel-velorution-mars": _PONT,
+    "pont-saint-mihiel-voitures-qui-mettent-en-danger": _PONT,
+}
+
+# Text changes to exported articles decided before cutover, applied to the
+# converted body so that re-runs keep them.  Each anchor must occur
+# exactly once, or the run fails: a changed source must be looked at.
+ITEM_EDITS = {
+    # The every-page "Qui sommes-nous ?" panel was dropped; its text
+    # moves here.
+    "qui-sommes-nous": [
+        (
+            "# Notre mission\n",
+            "Les Mobilitains agissent pour une mobilité plus fluide, sécurisée"
+            " et plus vertueuse pour les piétons, les cyclistes, les voyageurs"
+            " des transports en commun, et les automobilistes.\n\n"
+            "# Notre mission\n",
+        ),
+    ],
+    # All three missions listed were dropped (see DROPPED).
+    "devenir-benevole": [
+        (
+            "\n\n## Quelques propositions du moment\n\n"
+            "* Participez à l'opération piéton - une compétition photo citoyenne"
+            " ouverte à toute et tous sur la thème de l'expérience piétonne\n"
+            "* Participer à la rédaction et la relecture - la transformation de"
+            " nos idées en textes et images percutants\n"
+            "* Partciper aux réseaux sociaux - un seul réseau ou plusieurs, seul"
+            " ou en petit groupe, tout est possible\n",
+            "\n",
+        ),
+    ],
 }
 
 PETITION_HERO = "asso_tn/traffic-1600.jpg"
@@ -255,6 +319,7 @@ class Exporter:
         self.writer = Writer()
         self.missing: list[str] = []
         self.url_map: dict[str, str] = {}
+        self.dropped_map: dict[str, str] = {}
         self.private_notes: dict[str, str] = {}
         self.counts: dict[str, int] = {}
 
@@ -266,7 +331,15 @@ class Exporter:
             return list(cur.fetchall())
 
     def load(self) -> None:
-        self.items = self.rows("topicblogitem")
+        items = self.rows("topicblogitem")
+        self.items = [r for r in items if r["slug"].lower() not in DROPPED]
+        self.dropped = {
+            r["slug"].lower(): r["slug"] for r in items if r["slug"].lower() in DROPPED
+        }
+        if unknown := sorted(DROPPED.keys() - self.dropped.keys()):
+            raise RuntimeError(f"DROPPED names unknown articles: {unknown}")
+        for low, slug in sorted(self.dropped.items()):
+            self.report.add("Dropped", f"item/{slug}", f"redirected to {DROPPED[low]}")
         self.press = self.rows("topicblogpress")
         self.emails = [
             r for r in self.rows("topicblogemail") if ("email", r["slug"]) not in SKIP
@@ -309,6 +382,11 @@ class Exporter:
             self.url_map[f"/tb/t/{r['slug']}/"] = (
                 self.item_path[r["slug"].lower()] + "/"
             )
+        # Kept apart from url_map, so links to them are reported as links
+        # to dropped pages; redirects() adds them back.
+        self.dropped_map = {
+            f"/tb/t/{slug}/": DROPPED[low] for low, slug in self.dropped.items()
+        }
         for r in self.press:
             self.url_map[f"/tb/p/{r['slug']}/"] = (
                 self.press_path[r["slug"].lower()] + "/"
@@ -375,7 +453,15 @@ class Exporter:
             new = self.url_map.get(path)
             if new is None and not path.endswith("/"):
                 new = self.url_map.get(path + "/")
-            if new is None and (new := fixed_redirect(path)) is not None:
+            dropped = None
+            if new is None:
+                dropped = (
+                    self.dropped_map.get(path)
+                    or self.dropped_map.get(path + "/")
+                    or fixed_redirect(path)
+                )
+            if dropped is not None:
+                new = dropped
                 self.report.add(
                     "Links to dropped old pages (pointed at their redirect)",
                     where,
@@ -414,11 +500,24 @@ class Exporter:
             self.report.add("Links to transport-nantes.com", where, url)
         return url
 
+    def is_dropped(self, where: str, slug: str, original: str) -> bool:
+        """Report a slug link or CTA to a DROPPED article, if it is one."""
+        if slug.strip().lower() not in DROPPED:
+            return False
+        self.report.add(
+            "Links to dropped articles (link or CTA removed, text kept)",
+            where,
+            original,
+        )
+        return True
+
     def link_handler(self, where: str):
         def handle(cls: str, label: str, arg: str) -> str:
             original = f"[[{cls}:{label}]](({arg}))"
             if cls == "slug":
                 path = self.item_path.get(arg.strip().lower())
+                if self.is_dropped(where, arg, original):
+                    return label
                 if path is None:
                     self.report.add(
                         "Dangling slugs (link removed, text kept)", where, original
@@ -427,6 +526,8 @@ class Exporter:
                 return f"[{label}]({path}/)"
             if cls in ("cta", "action"):
                 path = self.item_path.get(arg.strip().lower())
+                if self.is_dropped(where, arg, original):
+                    return ""
                 if path is None:
                     self.report.add(
                         "Broken CTAs stripped (already broken on the old site)",
@@ -505,6 +606,8 @@ class Exporter:
         if not slug:
             return ""
         path = self.item_path.get(slug.strip().lower())
+        if self.is_dropped(where, slug, f"cta to {slug}"):
+            return ""
         if path is None:
             self.report.add(
                 "Broken CTAs stripped (already broken on the old site)",
@@ -585,8 +688,19 @@ class Exporter:
                     self.cta_block(where, r["cta_3_slug"], r["cta_3_label"]),
                 ]
             )
+            body = self.edit(where, slug.lower(), body)
             self.writer.text(bundle / "index.md", front_matter(fm) + "\n" + body)
         self.counts["Articles"] = len(self.items)
+
+    def edit(self, where: str, low: str, body: str) -> str:
+        for old, new in ITEM_EDITS.get(low, []):
+            if body.count(old) != 1:
+                raise RuntimeError(
+                    f"{where}: ITEM_EDITS anchor not found once: {old!r}"
+                )
+            body = body.replace(old, new)
+            self.report.add("Edited after export (ITEM_EDITS)", where, repr(old[:60]))
+        return body
 
     def export_press(self) -> None:
         for r in sorted(self.press, key=lambda r: r["slug"].lower()):
@@ -631,6 +745,9 @@ class Exporter:
         data = {}
         for r in sorted(self.launchers, key=lambda r: r["slug"].lower()):
             where = f"launcher/{r['slug']}"
+            if r["article_slug"].strip().lower() in DROPPED:
+                self.report.add("Dropped", where, f"its article {r['article_slug']}")
+                continue
             article = self.item_path.get(r["article_slug"].strip().lower())
             if article is None:
                 self.report.add(
@@ -735,7 +852,11 @@ class Exporter:
     def redirects(self) -> str:
         """The _redirects file: exact old URLs first, then the splat rules."""
         exact: dict[str, str] = {}
-        for old, new in [*self.url_map.items(), *EXACT_REDIRECTS]:
+        for old, new in [
+            *self.url_map.items(),
+            *self.dropped_map.items(),
+            *EXACT_REDIRECTS,
+        ]:
             # It is not documented whether Cloudflare treats /a and /a/
             # as the same.  Django's APPEND_SLASH answered /a for routes
             # ending in a slash, so list both forms of those.
@@ -798,8 +919,8 @@ class Exporter:
         buf = io.StringIO()
         w = csv.writer(buf, lineterminator="\n")
         w.writerow(["old", "new"])
-        for old in sorted(self.url_map):
-            w.writerow([old, self.url_map[old]])
+        for old, new in sorted({**self.url_map, **self.dropped_map}.items()):
+            w.writerow([old, new])
         self.writer.text(EXPORT_DIR / "url-map.csv", buf.getvalue())
         self.writer.text(EXPORT_DIR / "report.md", self.report.render(self.counts))
 

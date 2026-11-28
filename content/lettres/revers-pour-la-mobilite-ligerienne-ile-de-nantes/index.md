@@ -35,7 +35,7 @@ Suite à de nombreuses demandes de participation pendant les vacances, notre con
 
 Cela vous parle ?  La participation est facile.  Et même sans participer, vous pouvez vous inscrire pour être parmi les premiers à voir les lauréats.
 
-{{< cta href="/articles/operation-pieton-44" label="Opération piéton" >}}
+
 
 ## Assemblée générale
 

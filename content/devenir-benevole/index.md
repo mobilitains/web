@@ -25,9 +25,3 @@ Dans toutes les options, vous êtes évidemment libre du temps que vous allouez 
 
 1. **Vous souhaitez nous proposer un projet, une mission ?** 
 2. Contactez-nous à [contact@mobilitains.fr](mailto:contact@mobilitains.fr)
-
-## Quelques propositions du moment
-
-* [Participez à l'opération piéton](/articles/operation-pieton/) - une compétition photo citoyenne ouverte à toute et tous sur la thème de l'expérience piétonne
-* [Participer à la rédaction et la relecture](/articles/benevole-redaction-relecture/) - la transformation de nos idées en textes et images percutants
-* [Partciper aux réseaux sociaux](/articles/benevole-reseaux-sociaux/) - un seul réseau ou plusieurs, seul ou en petit groupe, tout est possible

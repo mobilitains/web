@@ -12,6 +12,8 @@ og:
 legacy_url: /tb/t/qui-sommes-nous/
 ---
 
+Les Mobilitains agissent pour une mobilité plus fluide, sécurisée et plus vertueuse pour les piétons, les cyclistes, les voyageurs des transports en commun, et les automobilistes.
+
 # Notre mission
 
 Depuis sa création en 2018, les Mobilitains militent pour un changement de la mobilité en cohérence avec l’échelle de nos vies.  Pas contents de militer pour un changement qui ne se verra que dans plusieurs décennies,  nos objectifs sont une évolution importante de nos habitudes et possibilités de déplacement à Nantes Métropole, dans les Pays de la Loire et dans le Grand Ouest sur les cinq prochaines années.

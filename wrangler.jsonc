@@ -7,6 +7,9 @@
   "name": "mobilitains-web",
   "main": "worker/index.js",
   "compatibility_date": "2026-11-01",
+  // Served only on custom domains, which the infrastructure repository
+  // attaches (pending.mobilitains.fr, then www); no workers.dev URL.
+  "workers_dev": false,
   "assets": {
     "directory": "public",
     "binding": "ASSETS",

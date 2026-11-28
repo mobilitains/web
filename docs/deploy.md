@@ -82,12 +82,16 @@ Chromium, Firefox and WebKit (Playwright).  `npx wrangler deploy --dry-run` vali
 .venv/bin/python tools/export/export.py      # final export, after the content freeze
 tools/check.sh                               # must pass
 .venv/bin/hugo build --gc --minify --cleanDestinationDir
-npx wrangler deploy                          # https://mobilitains-web.<account>.workers.dev
+npx wrangler deploy                          # https://pending.mobilitains.fr
 ```
 
+The Worker has no `workers.dev` URL (`workers_dev: false`); the
+infrastructure repository attaches `pending.mobilitains.fr` to it.
+`CLOUDFLARE_ACCOUNT_ID` must name the Mobilitains account.
+
 Stop any `hugo server` writing to `public/` first (the Docker `serve`
-target does), or build with `--destination` elsewhere and point
-`assets.directory` at it.
+target does), or build with `--destination <dir>` elsewhere and deploy
+with `npx wrangler deploy --assets <dir>`.
 
 Checks on the preview (plan, "Verification"):
 

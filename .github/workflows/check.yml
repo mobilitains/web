@@ -1,7 +1,6 @@
 # The same gate as before a commit (tools/check.sh): lint, Python and
 # Worker tests, a strict Hugo build and the internal link check.
-# Deployment is not automated yet: it needs Cloudflare credentials and
-# Jeff's go-ahead (docs/deploy.md).
+# Deployment is deploy.yml.
 name: check
 
 on:

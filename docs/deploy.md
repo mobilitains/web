@@ -136,10 +136,10 @@ the DNS record for nantes-6p, which Django still answers.
 
 ## 4. Later
 
-* CI deploys (`.github/workflows/check.yml` only checks today): add a
-  job with `cloudflare/wrangler-action` and an API token secret, `main`
-  to production, branches to preview versions.  Pin the actions by
-  commit SHA then, since the job will hold a token.
+* CI deploys: `.github/workflows/deploy.yml` deploys
+  `hugo-migration-plan` to `pending.mobilitains.fr`, with the token and
+  account ID in the repository's `pending` environment.  At the merge,
+  switch it to `main` (and its environment to `www`).
 * Brevo forms in the `newsletter` partial and `/lettres/inscription/`.
 * When Mobilito has moved, drop the proxy (`run_worker_first`, the
   Worker) and the `django` hostname.

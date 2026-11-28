@@ -62,6 +62,15 @@ def plain(text: str | None) -> str:
     return NO_ANSWER_RE.sub("", text).strip()
 
 
+INDENT_RE = re.compile(r"^[ \t]+", re.MULTILINE)
+
+
+def unindent(text: str | None) -> str:
+    """Question texts indent sub-questions (a., b.) by four spaces, which
+    markdown renders as code blocks: wide, unwrapped, monospaced."""
+    return INDENT_RE.sub("", text or "")
+
+
 class Dumper(yaml.SafeDumper):
     """Block style for multi-line strings, so the files stay hand-editable."""
 
@@ -212,6 +221,17 @@ def load(ex) -> None:
                     m[f"/questionnaire/response/{ids}"] = answer
 
 
+def question_text(ex, where: str, q: dict) -> str:
+    text = unindent(q["question_text"])
+    if text != (q["question_text"] or ""):
+        ex.report.add(
+            "Indented survey question lines (unindented: markdown made them code)",
+            where,
+            f"question {q['question_number'].strip()}",
+        )
+    return text
+
+
 def answer_links(ex, where: str, text: str) -> str:
     """Archived answers are plain text: spell out old [[...]]((...)) links."""
 
@@ -248,7 +268,7 @@ def export(ex) -> None:
                     "id": q["new_id"],
                     "number": q["question_number"].strip(),
                     "title": q["question_title"].strip(),
-                    "text": ex.convert(where, q["question_text"]),
+                    "text": ex.convert(where, question_text(ex, where, q)),
                     "legacy_identifier": q["identifier"],
                 }
                 for q in d["questions"]

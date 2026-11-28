@@ -1,5 +1,5 @@
 import yaml
-from surveys import dump, plain, prune, slugify, unique_id
+from surveys import dump, plain, prune, slugify, unindent, unique_id
 
 
 def test_slugify_strips_accents_and_punctuation():
@@ -25,3 +25,9 @@ def test_dump_uses_block_style_and_round_trips():
 
 def test_prune_keeps_lists_but_drops_empty_values():
     assert prune({"a": "", "b": [{"c": None, "d": 1}], "e": {}}) == {"b": [{"d": 1}]}
+
+
+def test_unindent_keeps_sub_questions_out_of_code_blocks():
+    text = "Intro.\n\n    a. Premier point.\n    \n\tb. Second point."
+    assert unindent(text) == "Intro.\n\na. Premier point.\n\nb. Second point."
+    assert unindent(None) == ""

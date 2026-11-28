@@ -31,10 +31,12 @@ Chromium, Firefox and WebKit (Playwright).  `npx wrangler deploy --dry-run` vali
 
 ## 1. Before the first deploy
 
-1. **Analytics.**  Create a Cloudflare Web Analytics site for
-   `www.mobilitains.fr` (manual snippet, not automatic injection) and put
-   its token in `config/_default/hugo.toml`, `params.analytics.cloudflareToken`.
-   The beacon is only emitted in production builds.
+1. **Analytics.**  Done (2026-11-28): the Web Analytics site for the
+   `mobilitains.fr` zone uses Cloudflare's automatic setup, which injects
+   the beacon into HTML served through the zone (`pending` now, `www`
+   later).  Leave `params.analytics.cloudflareToken` in
+   `config/_default/hugo.toml` empty: a token there would add a second
+   beacon and count every visit twice.
 2. **A hostname for Django.**  The Worker needs to reach Django under a
    name of its own once `www` points at the Worker.  The config assumes
    `https://django.mobilitains.fr` (`vars.DJANGO_ORIGIN` in
@@ -107,9 +109,9 @@ Checks on the preview (plan, "Verification"):
   `ajax/create-event` succeeds.
 * The redirect for a `#responder` anchor keeps its fragment
   (`/questionnaire/question/<identifier>`); `wrangler dev` does.
-* Analytics: the beacon is in the production build's pages (and only
-  there; `hugo server` builds have none), and page views from the preview
-  appear in the Web Analytics dashboard.
+* Analytics: page views from the preview appear in the Web Analytics
+  dashboard.  The beacon is injected only for browser-like requests, so
+  a plain `curl` won't show it.
 * Lighthouse on the home page and one article.
 * What Django receives through the proxy: client address
   (`X-Forwarded-For`, and whether Cloudflare rewrites `CF-Connecting-IP`
